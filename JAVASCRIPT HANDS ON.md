@@ -139,13 +139,6 @@ greetAmit("!"); // "Hello, Amit!"
 ## ✅ Interview-Ready Answer (Code)
 
 ```
-Function.prototype.myBind = function (context, ...bindArgs) {
-  const originalFn = this;
-
-  return function (...callArgs) {
-    return originalFn.apply(context, [...bindArgs, ...callArgs]);
-  };
-};
 
 ```
 
@@ -221,3 +214,752 @@ Only explain if asked:
 - Losing `this` context
 - Not knowing why `apply` is used
 - Over-engineering before asked
+
+## Question 3
+
+**Topic: Promises & Asynchronous Control Flow**
+
+**Implement `Promise.all` from scratch.**
+
+Your implementation should:
+
+- Accept an array of promises (or values)
+- Resolve with an array of results **in the same order**
+- Resolve only when **all promises resolve**
+- Reject immediately if **any promise rejects**
+
+### Example
+
+<pre class="overflow-visible! px-0!" data-start="503" data-end="642"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-title class_">Promise</span></span><span>.</span><span><span class="hljs-title function_">myAll</span></span><span>([
+  </span><span><span class="hljs-title class_">Promise</span></span><span>.</span><span><span class="hljs-title function_">resolve</span></span><span>(</span><span><span class="hljs-number">1</span></span><span>),
+  </span><span><span class="hljs-keyword">new</span></span><span> </span><span><span class="hljs-title class_">Promise</span></span><span>(</span><span><span class="hljs-function"><span class="hljs-params">res</span></span></span><span> => </span><span><span class="hljs-built_in">setTimeout</span></span><span>(</span><span><span class="hljs-function">() =></span></span><span> </span><span><span class="hljs-title function_">res</span></span><span>(</span><span><span class="hljs-number">2</span></span><span>), </span><span><span class="hljs-number">100</span></span><span>)),
+  </span><span><span class="hljs-number">3</span></span><span>
+]).</span><span><span class="hljs-title function_">then</span></span><span>(</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-property">log</span></span><span>); </span><span><span class="hljs-comment">// [1, 2, 3]</span></span><span>
+</span></span></code></div></div></pre>
+
+---
+
+## ✅ Interview-Ready Answer (Code)
+
+<pre class="overflow-visible! px-0!" data-start="685" data-end="1122"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-title class_">Promise</span></span><span>.</span><span><span class="hljs-property">myAll</span></span><span> = </span><span><span class="hljs-keyword">function</span></span><span> (</span><span><span class="hljs-params">promises</span></span><span>) {
+  </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-keyword">new</span></span><span> </span><span><span class="hljs-title class_">Promise</span></span><span>(</span><span><span class="hljs-function">(<span class="hljs-params">resolve, reject</span></span></span><span>) => {
+    </span><span><span class="hljs-keyword">const</span></span><span> results = [];
+    </span><span><span class="hljs-keyword">let</span></span><span> completed = </span><span><span class="hljs-number">0</span></span><span>;
+
+    promises.</span><span><span class="hljs-title function_">forEach</span></span><span>(</span><span><span class="hljs-function">(<span class="hljs-params">promise, index</span></span></span><span>) => {
+      </span><span><span class="hljs-title class_">Promise</span></span><span>.</span><span><span class="hljs-title function_">resolve</span></span><span>(promise)
+        .</span><span><span class="hljs-title function_">then</span></span><span>(</span><span><span class="hljs-function"><span class="hljs-params">value</span></span></span><span> => {
+          results[index] = value;
+          completed++;
+
+          </span><span><span class="hljs-keyword">if</span></span><span> (completed === promises.</span><span><span class="hljs-property">length</span></span><span>) {
+            </span><span><span class="hljs-title function_">resolve</span></span><span>(results);
+          }
+        })
+        .</span><span><span class="hljs-title function_">catch</span></span><span>(reject);
+    });
+  });
+};
+</span></span></code></div></div></pre>
+
+---
+
+## 🧠 Explanation (What You Say in Interview)
+
+- `Promise.myAll` returns a new promise
+- We iterate over the input array
+- `Promise.resolve`:
+  - Handles non-promise values gracefully
+- Each promise:
+  - Stores its resolved value at the correct index
+  - Increments `completed`
+- Once all promises resolve:
+  - Resolve with the ordered `results`
+- If any promise rejects:
+  - Immediately reject the outer promise
+
+---
+
+## 🔥 Follow-up Questions Interviewers Ask
+
+### 1. **Why not just `push` results?**
+
+- Order would break due to async completion
+- Index-based assignment preserves order
+
+---
+
+### 2. **What happens if the input array is empty?**
+
+👉 Important edge case (mention proactively!)
+
+<pre class="overflow-visible! px-0!" data-start="1823" data-end="1878"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">if</span></span><span> (promises.</span><span><span class="hljs-property">length</span></span><span> === </span><span><span class="hljs-number">0</span></span><span>) {
+  </span><span><span class="hljs-title function_">resolve</span></span><span>([]);
+}
+</span></span></code></div></div></pre>
+
+---
+
+### 3. **Does this run promises in parallel or sequence?**
+
+- **Parallel**
+- All promises start execution immediately
+
+---
+
+### 4. **How is `Promise.all` different from `Promise.allSettled`?**
+
+- `Promise.all` → fails fast
+- `Promise.allSettled` → waits for all outcomes
+
+---
+
+## ⭐ Senior-Level Enhancement (Edge Case Safe)
+
+<pre class="overflow-visible! px-0!" data-start="2208" data-end="2696"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-title class_">Promise</span></span><span>.</span><span><span class="hljs-property">myAll</span></span><span> = </span><span><span class="hljs-keyword">function</span></span><span> (</span><span><span class="hljs-params">promises</span></span><span>) {
+  </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-keyword">new</span></span><span> </span><span><span class="hljs-title class_">Promise</span></span><span>(</span><span><span class="hljs-function">(<span class="hljs-params">resolve, reject</span></span></span><span>) => {
+    </span><span><span class="hljs-keyword">if</span></span><span> (promises.</span><span><span class="hljs-property">length</span></span><span> === </span><span><span class="hljs-number">0</span></span><span>) {
+      </span><span><span class="hljs-title function_">resolve</span></span><span>([]);
+      </span><span><span class="hljs-keyword">return</span></span><span>;
+    }
+
+    </span><span><span class="hljs-keyword">const</span></span><span> results = [];
+    </span><span><span class="hljs-keyword">let</span></span><span> completed = </span><span><span class="hljs-number">0</span></span><span>;
+
+    promises.</span><span><span class="hljs-title function_">forEach</span></span><span>(</span><span><span class="hljs-function">(<span class="hljs-params">promise, index</span></span></span><span>) => {
+      </span><span><span class="hljs-title class_">Promise</span></span><span>.</span><span><span class="hljs-title function_">resolve</span></span><span>(promise)
+        .</span><span><span class="hljs-title function_">then</span></span><span>(</span><span><span class="hljs-function"><span class="hljs-params">value</span></span></span><span> => {
+          results[index] = value;
+          </span><span><span class="hljs-keyword">if</span></span><span> (++completed === promises.</span><span><span class="hljs-property">length</span></span><span>) {
+            </span><span><span class="hljs-title function_">resolve</span></span><span>(results);
+          }
+        })
+        .</span><span><span class="hljs-title function_">catch</span></span><span>(reject);
+    });
+  });
+};
+</span></span></code></div></div></pre>
+
+---
+
+## 🚩 Common Mistakes
+
+- Forgetting non-promise values
+- Losing order of results
+- Not handling empty array
+- Resolving multiple times
+
+## Question 4
+
+**Topic: Event Loop, Microtasks & Macrotasks**
+
+**What will be the output of the following code and WHY?**
+
+<pre class="overflow-visible! px-0!" data-start="261" data-end="489"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"start"</span></span><span>);
+
+</span><span><span class="hljs-built_in">setTimeout</span></span><span>(</span><span><span class="hljs-function">() =></span></span><span> {
+  </span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"setTimeout"</span></span><span>);
+}, </span><span><span class="hljs-number">0</span></span><span>);
+
+</span><span><span class="hljs-title class_">Promise</span></span><span>.</span><span><span class="hljs-title function_">resolve</span></span><span>()
+  .</span><span><span class="hljs-title function_">then</span></span><span>(</span><span><span class="hljs-function">() =></span></span><span> {
+    </span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"promise1"</span></span><span>);
+  })
+  .</span><span><span class="hljs-title function_">then</span></span><span>(</span><span><span class="hljs-function">() =></span></span><span> {
+    </span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"promise2"</span></span><span>);
+  });
+
+</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"end"</span></span><span>);
+</span></span></code></div></div></pre>
+
+---
+
+## ✅ Correct Output
+
+<pre class="overflow-visible! px-0!" data-start="517" data-end="566"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-txt"><span><span>start
+end
+promise1
+promise2
+setTimeout
+</span></span></code></div></div></pre>
+
+---
+
+## 🧠 Interview-Ready Explanation (This is what matters)
+
+Walk the interviewer through the **event loop step by step** :
+
+### 1️⃣ Synchronous Phase (Call Stack)
+
+<pre class="overflow-visible! px-0!" data-start="733" data-end="817"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-txt"><span><span>console.log("start") → prints "start"
+console.log("end")   → prints "end"
+</span></span></code></div></div></pre>
+
+---
+
+### 2️⃣ Task Queues Breakdown
+
+| Code           | Queue               |
+| -------------- | ------------------- |
+| `setTimeout`   | **Macrotask queue** |
+| `Promise.then` | **Microtask queue** |
+
+---
+
+### 3️⃣ Event Loop Priority Rule
+
+> **Microtasks are always executed before macrotasks**
+
+Execution order:
+
+1. Call stack empty
+2. Execute **all microtasks**
+3. Then execute **one macrotask**
+
+---
+
+### 4️⃣ Final Execution Order
+
+- `promise1` (microtask)
+- `promise2` (microtask chained)
+- `setTimeout` (macrotask)
+
+---
+
+## 🔥 Follow-up Variations Interviewers Love
+
+### Variation 1
+
+<pre class="overflow-visible! px-0!" data-start="1349" data-end="1509"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-built_in">setTimeout</span></span><span>(</span><span><span class="hljs-function">() =></span></span><span> </span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"timeout"</span></span><span>));
+
+</span><span><span class="hljs-title class_">Promise</span></span><span>.</span><span><span class="hljs-title function_">resolve</span></span><span>().</span><span><span class="hljs-title function_">then</span></span><span>(</span><span><span class="hljs-function">() =></span></span><span> </span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"promise"</span></span><span>));
+
+</span><span><span class="hljs-title function_">queueMicrotask</span></span><span>(</span><span><span class="hljs-function">() =></span></span><span> </span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"queueMicrotask"</span></span><span>));
+</span></span></code></div></div></pre>
+
+**Output**
+
+<pre class="overflow-visible! px-0!" data-start="1522" data-end="1563"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-txt"><span><span>promise
+queueMicrotask
+timeout
+</span></span></code></div></div></pre>
+
+---
+
+### Variation 2 (Trick Question)
+
+<pre class="overflow-visible! px-0!" data-start="1603" data-end="1720"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-title class_">Promise</span></span><span>.</span><span><span class="hljs-title function_">resolve</span></span><span>().</span><span><span class="hljs-title function_">then</span></span><span>(</span><span><span class="hljs-function">() =></span></span><span> {
+  </span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"promise"</span></span><span>);
+  </span><span><span class="hljs-built_in">setTimeout</span></span><span>(</span><span><span class="hljs-function">() =></span></span><span> </span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"timeout"</span></span><span>), </span><span><span class="hljs-number">0</span></span><span>);
+});
+</span></span></code></div></div></pre>
+
+**Output**
+
+<pre class="overflow-visible! px-0!" data-start="1733" data-end="1759"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-txt"><span><span>promise
+timeout
+</span></span></code></div></div></pre>
+
+---
+
+## ⭐ Senior-Level Talking Points (Say These)
+
+- JS engine executes **synchronous code first**
+- Microtasks:
+  - `Promise.then`
+  - `queueMicrotask`
+  - `MutationObserver`
+- Macrotasks:
+  - `setTimeout`
+  - `setInterval`
+  - `setImmediate`
+- Microtask queue is **fully drained** before moving on
+
+---
+
+## 🚩 Common Candidate Mistakes
+
+- Saying `setTimeout(0)` runs immediately ❌
+- Mixing microtask/macrotask priorities ❌
+- Forgetting chained `.then()` scheduling ❌
+
+## Question 5
+
+**Topic: `async / await` Execution Order (Event Loop Mastery)**
+
+**What will be the output of the following code and WHY?**
+
+<pre class="overflow-visible! px-0!" data-start="307" data-end="526"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">async</span></span><span> </span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">foo</span></span><span>(</span><span><span class="hljs-params"></span></span><span>) {
+  </span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"foo start"</span></span><span>);
+
+  </span><span><span class="hljs-keyword">await</span></span><span> </span><span><span class="hljs-title function_">bar</span></span><span>();
+
+  </span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"foo end"</span></span><span>);
+}
+
+</span><span><span class="hljs-keyword">async</span></span><span> </span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">bar</span></span><span>(</span><span><span class="hljs-params"></span></span><span>) {
+  </span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"bar"</span></span><span>);
+}
+
+</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"script start"</span></span><span>);
+
+</span><span><span class="hljs-title function_">foo</span></span><span>();
+
+</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"script end"</span></span><span>);
+</span></span></code></div></div></pre>
+
+---
+
+## ✅ Correct Output
+
+<pre class="overflow-visible! px-0!" data-start="554" data-end="610"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-txt"><span><span>script start
+foo start
+bar
+script end
+foo end
+</span></span></code></div></div></pre>
+
+---
+
+## 🧠 Interview-Ready Explanation (Say it clearly)
+
+### 1️⃣ Synchronous Phase
+
+<pre class="overflow-visible! px-0!" data-start="695" data-end="758"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-txt"><span><span>console.log("script start") → prints
+foo() is called
+</span></span></code></div></div></pre>
+
+Inside `foo()`:
+
+<pre class="overflow-visible! px-0!" data-start="776" data-end="820"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-txt"><span><span>console.log("foo start") → prints
+</span></span></code></div></div></pre>
+
+---
+
+### 2️⃣ `await` Behavior (KEY POINT)
+
+<pre class="overflow-visible! px-0!" data-start="864" data-end="886"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">await</span></span><span> </span><span><span class="hljs-title function_">bar</span></span><span>();
+</span></span></code></div></div></pre>
+
+- `bar()` is called **immediately**
+- `bar()` logs:
+
+<pre class="overflow-visible! px-0!" data-start="940" data-end="954"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-txt"><span><span>bar
+</span></span></code></div></div></pre>
+
+- `await`:
+  - Pauses `foo`
+  - Converts the rest of `foo` into a **microtask**
+  - Control returns to main thread
+
+---
+
+### 3️⃣ Continue Synchronous Code
+
+<pre class="overflow-visible! px-0!" data-start="1111" data-end="1156"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-txt"><span><span>console.log("script end") → prints
+</span></span></code></div></div></pre>
+
+---
+
+### 4️⃣ Microtask Queue Executes
+
+<pre class="overflow-visible! px-0!" data-start="1196" data-end="1229"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-txt"><span><span>console.log("foo end")
+</span></span></code></div></div></pre>
+
+---
+
+## 🔥 Critical Interview Line (Memorize This)
+
+> \*\*`await` does NOT block the call stack.
+>
+> It only pauses the async function and schedules the rest as a microtask.\*\*
+
+---
+
+## ⭐ Follow-up Question (Very Common)
+
+### What if `bar` returns a Promise with `setTimeout`?
+
+<pre class="overflow-visible! px-0!" data-start="1504" data-end="1616"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">async</span></span><span> </span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">bar</span></span><span>(</span><span><span class="hljs-params"></span></span><span>) {
+  </span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"bar"</span></span><span>);
+  </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-keyword">new</span></span><span> </span><span><span class="hljs-title class_">Promise</span></span><span>(</span><span><span class="hljs-function"><span class="hljs-params">res</span></span></span><span> =>
+    </span><span><span class="hljs-built_in">setTimeout</span></span><span>(res, </span><span><span class="hljs-number">0</span></span><span>)
+  );
+}
+</span></span></code></div></div></pre>
+
+**Output**
+
+<pre class="overflow-visible! px-0!" data-start="1629" data-end="1685"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-txt"><span><span>script start
+foo start
+bar
+script end
+foo end
+</span></span></code></div></div></pre>
+
+👉 `foo end` waits until the promise resolves, but still runs as a microtask **after resolution**
+
+---
+
+## 🚩 Common Mistakes
+
+- Saying `await` blocks JS ❌
+- Forgetting `await` always returns a Promise ❌
+- Confusing microtasks with macrotasks ❌
+
+---
+
+## 🧠 Architect-Level Insight
+
+- `async/await` is **syntax sugar over Promises**
+- Improves readability, **not performance**
+- Execution model remains the same
+
+## Question 6
+
+**Topic: Debounce vs Throttle (Performance & UX)**
+
+**Implement a `debounce` function.**
+
+`debounce(fn, delay)` should:
+
+- Delay function execution until **after `delay` ms**
+- Reset the timer if called again within the delay
+- Execute **only once after the last call**
+- Preserve `this` and arguments
+
+### Real-world Use Case
+
+- Search input
+- Window resize
+- Auto-save
+
+---
+
+## ✅ Interview-Ready Answer (Code)
+
+<pre class="overflow-visible! px-0!" data-start="577" data-end="804"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">debounce</span></span><span>(</span><span><span class="hljs-params">fn, delay</span></span><span>) {
+  </span><span><span class="hljs-keyword">let</span></span><span> timerId;
+
+  </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-keyword">function</span></span><span> (</span><span><span class="hljs-params">...args</span></span><span>) {
+    </span><span><span class="hljs-keyword">const</span></span><span> context = </span><span><span class="hljs-variable language_">this</span></span><span>;
+
+    </span><span><span class="hljs-built_in">clearTimeout</span></span><span>(timerId);
+
+    timerId = </span><span><span class="hljs-built_in">setTimeout</span></span><span>(</span><span><span class="hljs-function">() =></span></span><span> {
+      fn.</span><span><span class="hljs-title function_">apply</span></span><span>(context, args);
+    }, delay);
+  };
+}
+</span></span></code></div></div></pre>
+
+---
+
+## 🧠 Interview-Ready Explanation
+
+- Uses **closure** to store `timerId`
+- Each call:
+  - Cancels previous timer
+  - Schedules a new one
+- Function executes **only after calls stop**
+- `apply` preserves:
+  - `this`
+  - arguments
+
+---
+
+## 🔥 Follow-up Questions Interviewers Ask
+
+### 1. **Difference between debounce and throttle?**
+
+| Debounce             | Throttle              |
+| -------------------- | --------------------- |
+| Executes after delay | Executes every`delay` |
+| Best for search      | Best for scroll       |
+| Fewer calls          | Controlled calls      |
+
+---
+
+### 2. **Leading vs trailing debounce?**
+
+- Trailing → default (after delay)
+- Leading → execute immediately, then wait
+
+---
+
+## ⭐ Senior-Level Enhancement (Leading + Trailing)
+
+<pre class="overflow-visible! px-0!" data-start="1490" data-end="1892"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">debounce</span></span><span>(</span><span><span class="hljs-params">fn, delay, immediate = <span class="hljs-literal">false</span></span></span><span>) {
+  </span><span><span class="hljs-keyword">let</span></span><span> timerId;
+
+  </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-keyword">function</span></span><span> (</span><span><span class="hljs-params">...args</span></span><span>) {
+    </span><span><span class="hljs-keyword">const</span></span><span> context = </span><span><span class="hljs-variable language_">this</span></span><span>;
+    </span><span><span class="hljs-keyword">const</span></span><span> callNow = immediate && !timerId;
+
+    </span><span><span class="hljs-built_in">clearTimeout</span></span><span>(timerId);
+
+    timerId = </span><span><span class="hljs-built_in">setTimeout</span></span><span>(</span><span><span class="hljs-function">() =></span></span><span> {
+      timerId = </span><span><span class="hljs-literal">null</span></span><span>;
+      </span><span><span class="hljs-keyword">if</span></span><span> (!immediate) {
+        fn.</span><span><span class="hljs-title function_">apply</span></span><span>(context, args);
+      }
+    }, delay);
+
+    </span><span><span class="hljs-keyword">if</span></span><span> (callNow) {
+      fn.</span><span><span class="hljs-title function_">apply</span></span><span>(context, args);
+    }
+  };
+}
+</span></span></code></div></div></pre>
+
+---
+
+## 🚩 Common Mistakes
+
+- Forgetting `clearTimeout`
+- Losing `this`
+- Creating timer inside function ❌
+
+---
+
+## 🧠 Architect-Level Talking Point
+
+> Debounce improves **performance and UX** , not just performance.
+
+## Question 7
+
+**Topic: Throttle (Execution Control & Performance)**
+
+**Implement a `throttle` function.**
+
+`throttle(fn, delay)` should:
+
+- Ensure `fn` is executed **at most once every `delay` ms**
+- Ignore intermediate calls
+- Preserve `this` and arguments
+- Execute immediately on the first call (leading)
+
+### Real-world Use Case
+
+- Scroll handlers
+- Mouse move
+- Window resize (with UI updates)
+
+---
+
+## ✅ Interview-Ready Answer (Code)
+
+<pre class="overflow-visible! px-0!" data-start="608" data-end="855"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">throttle</span></span><span>(</span><span><span class="hljs-params">fn, delay</span></span><span>) {
+  </span><span><span class="hljs-keyword">let</span></span><span> lastCall = </span><span><span class="hljs-number">0</span></span><span>;
+
+  </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-keyword">function</span></span><span> (</span><span><span class="hljs-params">...args</span></span><span>) {
+    </span><span><span class="hljs-keyword">const</span></span><span> context = </span><span><span class="hljs-variable language_">this</span></span><span>;
+    </span><span><span class="hljs-keyword">const</span></span><span> now = </span><span><span class="hljs-title class_">Date</span></span><span>.</span><span><span class="hljs-title function_">now</span></span><span>();
+
+    </span><span><span class="hljs-keyword">if</span></span><span> (now - lastCall >= delay) {
+      lastCall = now;
+      fn.</span><span><span class="hljs-title function_">apply</span></span><span>(context, args);
+    }
+  };
+}
+</span></span></code></div></div></pre>
+
+---
+
+## 🧠 Interview-Ready Explanation
+
+- `lastCall` is stored in a **closure**
+- On each invocation:
+  - Check elapsed time
+  - Execute only if delay has passed
+- Ensures predictable execution rate
+- Uses `apply` to preserve context and arguments
+
+---
+
+## 🔥 Follow-up Questions Interviewers Ask
+
+### 1. **Throttle vs Debounce — when to use which?**
+
+| Scenario              | Use      |
+| --------------------- | -------- |
+| Search input          | Debounce |
+| Scroll position       | Throttle |
+| Resize with UI update | Throttle |
+| Auto-save             | Debounce |
+
+---
+
+### 2. **Leading vs trailing throttle?**
+
+- Leading → first call runs immediately
+- Trailing → last call runs after delay
+
+---
+
+## ⭐ Senior-Level Enhancement (Leading + Trailing Throttle)
+
+<pre class="overflow-visible! px-0!" data-start="1559" data-end="2276"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">throttle</span></span><span>(</span><span><span class="hljs-params">fn, delay, options = { leading: <span class="hljs-literal">true</span></span></span><span>, trailing: </span><span><span class="hljs-literal">true</span></span><span> }) {
+  </span><span><span class="hljs-keyword">let</span></span><span> lastCall = </span><span><span class="hljs-number">0</span></span><span>;
+  </span><span><span class="hljs-keyword">let</span></span><span> timerId = </span><span><span class="hljs-literal">null</span></span><span>;
+
+  </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-keyword">function</span></span><span> (</span><span><span class="hljs-params">...args</span></span><span>) {
+    </span><span><span class="hljs-keyword">const</span></span><span> context = </span><span><span class="hljs-variable language_">this</span></span><span>;
+    </span><span><span class="hljs-keyword">const</span></span><span> now = </span><span><span class="hljs-title class_">Date</span></span><span>.</span><span><span class="hljs-title function_">now</span></span><span>();
+
+    </span><span><span class="hljs-keyword">if</span></span><span> (!lastCall && options.</span><span><span class="hljs-property">leading</span></span><span> === </span><span><span class="hljs-literal">false</span></span><span>) {
+      lastCall = now;
+    }
+
+    </span><span><span class="hljs-keyword">const</span></span><span> remaining = delay - (now - lastCall);
+
+    </span><span><span class="hljs-keyword">if</span></span><span> (remaining <= </span><span><span class="hljs-number">0</span></span><span>) {
+      </span><span><span class="hljs-built_in">clearTimeout</span></span><span>(timerId);
+      timerId = </span><span><span class="hljs-literal">null</span></span><span>;
+      lastCall = now;
+      fn.</span><span><span class="hljs-title function_">apply</span></span><span>(context, args);
+    } </span><span><span class="hljs-keyword">else</span></span><span> </span><span><span class="hljs-keyword">if</span></span><span> (!timerId && options.</span><span><span class="hljs-property">trailing</span></span><span> !== </span><span><span class="hljs-literal">false</span></span><span>) {
+      timerId = </span><span><span class="hljs-built_in">setTimeout</span></span><span>(</span><span><span class="hljs-function">() =></span></span><span> {
+        lastCall = options.</span><span><span class="hljs-property">leading</span></span><span> === </span><span><span class="hljs-literal">false</span></span><span> ? </span><span><span class="hljs-number">0</span></span><span> : </span><span><span class="hljs-title class_">Date</span></span><span>.</span><span><span class="hljs-title function_">now</span></span><span>();
+        timerId = </span><span><span class="hljs-literal">null</span></span><span>;
+        fn.</span><span><span class="hljs-title function_">apply</span></span><span>(context, args);
+      }, remaining);
+    }
+  };
+}
+</span></span></code></div></div></pre>
+
+---
+
+## 🚩 Common Mistakes
+
+- Confusing throttle with debounce ❌
+- Using `setTimeout` incorrectly ❌
+- Losing arguments on trailing call ❌
+
+---
+
+## 🧠 Architect-Level Insight
+
+- Throttling ensures **consistent frame rendering**
+- Often paired with `requestAnimationFrame` for UI work
+
+## Question 8
+
+**Topic: Deep Clone Objects (Immutability & Edge Cases)**
+
+**Implement a `deepClone` function.**
+
+It should:
+
+- Deeply copy nested objects and arrays
+- Not mutate the original object
+- Handle basic data types correctly
+
+(Handling circular references is a **bonus** , not mandatory unless asked.)
+
+### Example
+
+<pre class="overflow-visible! px-0!" data-start="494" data-end="621"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">const</span></span><span> obj = {
+  </span><span><span class="hljs-attr">a</span></span><span>: </span><span><span class="hljs-number">1</span></span><span>,
+  </span><span><span class="hljs-attr">b</span></span><span>: {
+    </span><span><span class="hljs-attr">c</span></span><span>: </span><span><span class="hljs-number">2</span></span><span>
+  }
+};
+
+</span><span><span class="hljs-keyword">const</span></span><span> copy = </span><span><span class="hljs-title function_">deepClone</span></span><span>(obj);
+copy.</span><span><span class="hljs-property">b</span></span><span>.</span><span><span class="hljs-property">c</span></span><span> = </span><span><span class="hljs-number">42</span></span><span>;
+
+</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(obj.</span><span><span class="hljs-property">b</span></span><span>.</span><span><span class="hljs-property">c</span></span><span>); </span><span><span class="hljs-comment">// 2</span></span><span>
+</span></span></code></div></div></pre>
+
+---
+
+## ✅ Interview-Ready Answer (Basic Version)
+
+<pre class="overflow-visible! px-0!" data-start="673" data-end="1012"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">deepClone</span></span><span>(</span><span><span class="hljs-params">value</span></span><span>) {
+  </span><span><span class="hljs-keyword">if</span></span><span> (value === </span><span><span class="hljs-literal">null</span></span><span> || </span><span><span class="hljs-keyword">typeof</span></span><span> value !== </span><span><span class="hljs-string">"object"</span></span><span>) {
+    </span><span><span class="hljs-keyword">return</span></span><span> value;
+  }
+
+  </span><span><span class="hljs-keyword">if</span></span><span> (</span><span><span class="hljs-title class_">Array</span></span><span>.</span><span><span class="hljs-title function_">isArray</span></span><span>(value)) {
+    </span><span><span class="hljs-keyword">return</span></span><span> value.</span><span><span class="hljs-title function_">map</span></span><span>(deepClone);
+  }
+
+  </span><span><span class="hljs-keyword">const</span></span><span> result = {};
+  </span><span><span class="hljs-keyword">for</span></span><span> (</span><span><span class="hljs-keyword">let</span></span><span> key </span><span><span class="hljs-keyword">in</span></span><span> value) {
+    </span><span><span class="hljs-keyword">if</span></span><span> (value.</span><span><span class="hljs-title function_">hasOwnProperty</span></span><span>(key)) {
+      result[key] = </span><span><span class="hljs-title function_">deepClone</span></span><span>(value[key]);
+    }
+  }
+
+  </span><span><span class="hljs-keyword">return</span></span><span> result;
+}
+</span></span></code></div></div></pre>
+
+---
+
+## 🧠 Interview-Ready Explanation
+
+- Primitive values are returned as-is
+- Arrays are cloned element by element
+- Objects are recursively copied
+- Ensures **new memory references**
+- Avoids mutation of original data
+
+---
+
+## 🔥 Follow-up Questions Interviewers Ask
+
+### 1. **Why not use `JSON.parse(JSON.stringify(obj))`?**
+
+- Loses:
+  - `undefined`
+  - `Symbol`
+  - `Date`
+  - `Map`, `Set`
+  - Functions
+- Fails on circular references
+
+---
+
+### 2. **How do you handle circular references?** (Senior-level)
+
+<pre class="overflow-visible! px-0!" data-start="1526" data-end="1954"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">deepClone</span></span><span>(</span><span><span class="hljs-params">value, weakMap = <span class="hljs-keyword">new</span></span></span><span> </span><span><span class="hljs-built_in">WeakMap</span></span><span>()) {
+  </span><span><span class="hljs-keyword">if</span></span><span> (value === </span><span><span class="hljs-literal">null</span></span><span> || </span><span><span class="hljs-keyword">typeof</span></span><span> value !== </span><span><span class="hljs-string">"object"</span></span><span>) {
+    </span><span><span class="hljs-keyword">return</span></span><span> value;
+  }
+
+  </span><span><span class="hljs-keyword">if</span></span><span> (weakMap.</span><span><span class="hljs-title function_">has</span></span><span>(value)) {
+    </span><span><span class="hljs-keyword">return</span></span><span> weakMap.</span><span><span class="hljs-title function_">get</span></span><span>(value);
+  }
+
+  </span><span><span class="hljs-keyword">const</span></span><span> result = </span><span><span class="hljs-title class_">Array</span></span><span>.</span><span><span class="hljs-title function_">isArray</span></span><span>(value) ? [] : {};
+  weakMap.</span><span><span class="hljs-title function_">set</span></span><span>(value, result);
+
+  </span><span><span class="hljs-keyword">for</span></span><span> (</span><span><span class="hljs-keyword">let</span></span><span> key </span><span><span class="hljs-keyword">in</span></span><span> value) {
+    </span><span><span class="hljs-keyword">if</span></span><span> (value.</span><span><span class="hljs-title function_">hasOwnProperty</span></span><span>(key)) {
+      result[key] = </span><span><span class="hljs-title function_">deepClone</span></span><span>(value[key], weakMap);
+    }
+  }
+
+  </span><span><span class="hljs-keyword">return</span></span><span> result;
+}
+</span></span></code></div></div></pre>
+
+---
+
+## ⭐ Architect-Level Talking Points
+
+- Use **WeakMap** to avoid memory leaks
+- Deep cloning is expensive — avoid in hot paths
+- Prefer **structural sharing** when possible
+- Immutable data patterns matter in React & state management
+
+---
+
+## 🚩 Common Mistakes
+
+- Forgetting `null` check
+- Treating arrays as objects
+- Infinite recursion with circular refs ❌
