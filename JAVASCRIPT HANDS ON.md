@@ -67,16 +67,18 @@ You should be ready to answer:
 1. **Why not just use a global variable?**
 
    → Breaks encapsulation, not reusable, unsafe
+
 2. **Is this memory-safe?**
 
    → Yes, but closure holds `result` until reference is released
-3. **Real-world use cases?**
 
+3. **Real-world use cases?**
    - App initialization
    - Feature flags
    - Event listeners
    - Config loading
    - Analytics bootstrapping
+
 4. **What if `fn` throws an error?**
 
    → `called` becomes true only after successful execution
@@ -397,9 +399,8 @@ console.log("end")   → prints "end"
 
 ### 2️⃣ Task Queues Breakdown
 
-
 | Code           | Queue               |
-| ---------------- | --------------------- |
+| -------------- | ------------------- |
 | `setTimeout`   | **Macrotask queue** |
 | `Promise.then` | **Microtask queue** |
 
@@ -671,9 +672,8 @@ foo end
 
 #### 1. **Difference between debounce and throttle?**
 
-
 | Debounce             | Throttle              |
-| ---------------------- | ----------------------- |
+| -------------------- | --------------------- |
 | Executes after delay | Executes every`delay` |
 | Best for search      | Best for scroll       |
 | Fewer calls          | Controlled calls      |
@@ -781,9 +781,8 @@ foo end
 
 #### 1. **Throttle vs Debounce — when to use which?**
 
-
 | Scenario              | Use      |
-| ----------------------- | ---------- |
+| --------------------- | -------- |
 | Search input          | Debounce |
 | Scroll position       | Throttle |
 | Resize with UI update | Throttle |
@@ -1513,10 +1512,10 @@ Requirements:
 
 Requirements:
 
-* Explicitly bind `this`
-* Accept arguments correctly
-* Work for any function
-* Avoid modifying the context permanently
+- Explicitly bind `this`
+- Accept arguments correctly
+- Work for any function
+- Avoid modifying the context permanently
 
 ### Example
 
@@ -1570,11 +1569,11 @@ greet.</span><span><span class="hljs-title function_">myApply</span></span><span
 
 ### 🧠 Interview-Ready Explanation
 
-* JS functions are objects
-* We temporarily attach the function to the context
-* Execute it so `this` points to the context
-* Use `Symbol` to avoid property collision
-* Clean up afterward
+- JS functions are objects
+- We temporarily attach the function to the context
+- Execute it so `this` points to the context
+- Use `Symbol` to avoid property collision
+- Clean up afterward
 
 ---
 
@@ -1582,31 +1581,31 @@ greet.</span><span><span class="hljs-title function_">myApply</span></span><span
 
 #### 1. **Why use `Symbol`?**
 
-* Prevents overwriting existing properties
-* Ensures uniqueness
+- Prevents overwriting existing properties
+- Ensures uniqueness
 
 ---
 
 #### 2. **What if context is `null` or `undefined`?**
 
-* Defaults to `globalThis`
-* Matches native behavior (non-strict mode)
+- Defaults to `globalThis`
+- Matches native behavior (non-strict mode)
 
 ---
 
 #### 3. **Difference between `call` & `apply`?**
 
-* `call` → arguments individually
-* `apply` → arguments as array
+- `call` → arguments individually
+- `apply` → arguments as array
 
 ---
 
 ### ⭐ Senior-Level Insight
 
-* These polyfills explain how:
-  * `bind`
-  * `new`
-  * method invocation
+- These polyfills explain how:
+  - `bind`
+  - `new`
+  - method invocation
 
     actually work internally
 
@@ -1614,9 +1613,9 @@ greet.</span><span><span class="hljs-title function_">myApply</span></span><span
 
 ### 🚩 Common Mistakes
 
-* Forgetting cleanup ❌
-* Mutating context permanently ❌
-* Ignoring `null` context ❌
+- Forgetting cleanup ❌
+- Mutating context permanently ❌
+- Ignoring `null` context ❌
 
 ## Question 14
 
@@ -1626,10 +1625,10 @@ greet.</span><span><span class="hljs-title function_">myApply</span></span><span
 
 Your implementation should:
 
-* Create a new object
-* Set the prototype correctly
-* Bind `this` to the new object
-* Return the correct value
+- Create a new object
+- Set the prototype correctly
+- Bind `this` to the new object
+- Return the correct value
 
 #### Example
 
@@ -1680,39 +1679,39 @@ This implementation follows the same steps.
 
 #### 1. **Why `Object.create` instead of `{}`?**
 
-* Ensures correct prototype chain
-* `{}` does not link to `Constructor.prototype`
+- Ensures correct prototype chain
+- `{}` does not link to `Constructor.prototype`
 
 ---
 
 #### 2. **What if constructor returns a primitive?**
 
-* Ignored
-* Newly created object is returned
+- Ignored
+- Newly created object is returned
 
 ---
 
 #### 3. **How does `instanceof` work here?**
 
-* Prototype chain contains `Constructor.prototype`
+- Prototype chain contains `Constructor.prototype`
 
 ---
 
 ### ⭐ Architect-Level Talking Points
 
-* Understanding `new` helps with:
-  * Prototypal inheritance
-  * Memory efficiency
-  * Debugging framework internals
-* `class` is just syntax sugar over this behavior
+- Understanding `new` helps with:
+  - Prototypal inheritance
+  - Memory efficiency
+  - Debugging framework internals
+- `class` is just syntax sugar over this behavior
 
 ---
 
 ### 🚩 Common Mistakes
 
-* Forgetting prototype linking ❌
-* Always returning constructor result ❌
-* Using arrow functions as constructors ❌
+- Forgetting prototype linking ❌
+- Always returning constructor result ❌
+- Using arrow functions as constructors ❌
 
 ## Question 15
 
@@ -1722,9 +1721,9 @@ This implementation follows the same steps.
 
 It should:
 
-* Transform a function with multiple arguments
-* Into a sequence of functions each taking one (or more) arguments
-* Execute only when all arguments are provided
+- Transform a function with multiple arguments
+- Into a sequence of functions each taking one (or more) arguments
+- Execute only when all arguments are provided
 
 ### Example
 
@@ -1760,11 +1759,11 @@ It should:
 
 ### 🧠 Interview-Ready Explanation
 
-* `fn.length` gives number of expected parameters
-* `curried` collects arguments using closure
-* Once enough arguments are collected:
-  * Original function is executed
-* Supports flexible argument grouping
+- `fn.length` gives number of expected parameters
+- `curried` collects arguments using closure
+- Once enough arguments are collected:
+  - Original function is executed
+- Supports flexible argument grouping
 
 ---
 
@@ -1772,9 +1771,8 @@ It should:
 
 #### 1. **Difference between currying & partial application?**
 
-
 | Currying               | Partial Application  |
-| ------------------------ | ---------------------- |
+| ---------------------- | -------------------- |
 | One argument at a time | Some arguments fixed |
 | Functional programming | Utility-based        |
 | `f(a)(b)(c)`           | `f(a, b)(c)`         |
@@ -1783,10 +1781,10 @@ It should:
 
 #### 2. **Real-world use cases?**
 
-* Reusable configuration
-* Logging utilities
-* Functional pipelines
-* Redux-style reducers
+- Reusable configuration
+- Logging utilities
+- Functional pipelines
+- Redux-style reducers
 
 ---
 
@@ -1809,9 +1807,9 @@ Usage:
 
 ### 🚩 Common Mistakes
 
-* Ignoring function arity
-* Losing `this`
-* Not handling multiple arguments
+- Ignoring function arity
+- Losing `this`
+- Not handling multiple arguments
 
 ## Question 16
 
@@ -1851,28 +1849,28 @@ Usage:
 
 #### `[] + []`
 
-* Both arrays → `""`
-* `"" + ""` → empty string
+- Both arrays → `""`
+- `"" + ""` → empty string
 
 #### `[] + {}`
 
-* `[]` → `""`
-* `{}` → `"[object Object]"`
-* Result → `"[object Object]"`
+- `[]` → `""`
+- `{}` → `"[object Object]"`
+- Result → `"[object Object]"`
 
 #### `{}` + `[]`
 
 ⚠️ Tricky one
 
-* `{}` is treated as an **empty block** , not an object
-* Expression becomes:
+- `{}` is treated as an **empty block** , not an object
+- Expression becomes:
 
 <pre class="overflow-visible! px-0!" data-start="900" data-end="913"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span>+[]
 </span></span></code></div></div></pre>
 
-* `+[]` → `0`
-* But in `console.log({} + [])`, `{}` is parsed as object
-* Object → `"[object Object]"`
+- `+[]` → `0`
+- But in `console.log({} + [])`, `{}` is parsed as object
+- Object → `"[object Object]"`
 
 ---
 
@@ -1900,11 +1898,11 @@ NaN
 
 ### 🧠 Explanation (Say This Confidently)
 
-* `-` → numeric coercion
-* `+` → string concatenation if one operand is string
-* `true` → `1`, `false` → `0`
-* `null` → `0`
-* `undefined` → `NaN`
+- `-` → numeric coercion
+- `+` → string concatenation if one operand is string
+- `true` → `1`, `false` → `0`
+- `null` → `0`
+- `undefined` → `NaN`
 
 ---
 
@@ -1932,25 +1930,25 @@ false
 
 ### 🧠 Golden Interview Line (MEMORIZE)
 
-> **`==` performs coercion, `===` does not.
+> \*\*`==` performs coercion, `===` does not.
 >
-> Never explain equality without mentioning coercion rules.**
+> Never explain equality without mentioning coercion rules.\*\*
 
 ---
 
 ### ⭐ Senior-Level Rule of Thumb
 
-* Use `===` always
-* Understand `==` for debugging legacy code only
-* `null == undefined` is the **only intentional exception**
+- Use `===` always
+- Understand `==` for debugging legacy code only
+- `null == undefined` is the **only intentional exception**
 
 ---
 
 ### 🚩 Common Candidate Mistakes
 
-* Guessing outputs ❌
-* Saying “JS is weird” ❌
-* Not explaining coercion steps ❌
+- Guessing outputs ❌
+- Saying “JS is weird” ❌
+- Not explaining coercion steps ❌
 
 ## Question 17
 
@@ -1964,10 +1962,10 @@ false
 
 It should:
 
-* Retry an async function on failure
-* Retry up to `retries` times
-* Increase delay exponentially between retries
-* Reject after all retries fail
+- Retry an async function on failure
+- Retry up to `retries` times
+- Increase delay exponentially between retries
+- Reject after all retries fail
 
 #### Example
 
@@ -2009,13 +2007,13 @@ Retry delays:
 
 ### 🧠 Interview-Ready Explanation
 
-* Calls `fn`
-* If it fails:
-  * Check retry count
-  * Wait for `delay`
-  * Retry with doubled delay
-* Uses recursion for clarity
-* Preserves promise chain
+- Calls `fn`
+- If it fails:
+  - Check retry count
+  - Wait for `delay`
+  - Retry with doubled delay
+- Uses recursion for clarity
+- Preserves promise chain
 
 ---
 
@@ -2023,9 +2021,9 @@ Retry delays:
 
 #### 1. **Why exponential backoff?**
 
-* Prevents server overload
-* Improves stability
-* Industry standard (AWS, Google)
+- Prevents server overload
+- Improves stability
+- Industry standard (AWS, Google)
 
 ---
 
@@ -2039,8 +2037,8 @@ Retry delays:
 
 #### 3. **How do you cancel retries?**
 
-* Use `AbortController`
-* Or external cancellation flag
+- Use `AbortController`
+- Or external cancellation flag
 
 ---
 
@@ -2061,9 +2059,9 @@ Retry delays:
 
 ### 🚩 Common Mistakes
 
-* Infinite retries ❌
-* Not returning promises ❌
-* Fixed delay (no backoff) ❌
+- Infinite retries ❌
+- Not returning promises ❌
+- Fixed delay (no backoff) ❌
 
 ## Question 18
 
@@ -2071,10 +2069,10 @@ Retry delays:
 
 **Implement a function `promisePool(tasks, limit)`**
 
-* `tasks` → array of functions returning promises
-* `limit` → max number of concurrent executions
-* Execute all tasks
-* Resolve with results **in the same order**
+- `tasks` → array of functions returning promises
+- `limit` → max number of concurrent executions
+- Execute all tasks
+- Resolve with results **in the same order**
 
 #### Example
 
@@ -2130,14 +2128,14 @@ Retry delays:
 
 ### 🧠 Interview-Ready Explanation
 
-* Controls concurrency using `inFlight` counter
-* Starts tasks until limit is reached
-* On completion:
-  * Stores result at correct index
-  * Launches next task
-* Resolves only when:
-  * All tasks started
-  * All promises settled
+- Controls concurrency using `inFlight` counter
+- Starts tasks until limit is reached
+- On completion:
+  - Stores result at correct index
+  - Launches next task
+- Resolves only when:
+  - All tasks started
+  - All promises settled
 
 ---
 
@@ -2145,16 +2143,16 @@ Retry delays:
 
 #### 1. **Sequential vs parallel?**
 
-* Sequential → limit = 1
-* Parallel → limit = tasks.length
-* Pool → controlled parallelism
+- Sequential → limit = 1
+- Parallel → limit = tasks.length
+- Pool → controlled parallelism
 
 ---
 
 #### 2. **What if one task fails?**
 
-* Current implementation fails fast
-* Can be modified to collect errors
+- Current implementation fails fast
+- Can be modified to collect errors
 
 ---
 
@@ -2180,21 +2178,21 @@ Retry delays:
 
 ### ⭐ Architect-Level Talking Points
 
-* Used in:
-  * API batching
-  * Image loading
-  * Background processing
-* Prevents:
-  * Network congestion
-  * Rate-limit violations
+- Used in:
+  - API batching
+  - Image loading
+  - Background processing
+- Prevents:
+  - Network congestion
+  - Rate-limit violations
 
 ---
 
 ### 🚩 Common Mistakes
 
-* Losing result order ❌
-* Launching all promises ❌
-* Race conditions ❌
+- Losing result order ❌
+- Launching all promises ❌
+- Race conditions ❌
 
 ## Question 19
 
@@ -2204,10 +2202,10 @@ Retry delays:
 
 It should:
 
-* Cache results of function calls
-* Return cached result for same inputs
-* Work with multiple arguments
-* Improve performance for expensive computations
+- Cache results of function calls
+- Return cached result for same inputs
+- Work with multiple arguments
+- Improve performance for expensive computations
 
 ### Example
 
@@ -2247,10 +2245,10 @@ It should:
 
 ### 🧠 Interview-Ready Explanation
 
-* Uses closure to store cache
-* `Map` for efficient lookup
-* Arguments serialized as cache key
-* Preserves `this` using `apply`
+- Uses closure to store cache
+- `Map` for efficient lookup
+- Arguments serialized as cache key
+- Preserves `this` using `apply`
 
 ---
 
@@ -2258,20 +2256,20 @@ It should:
 
 #### 1. **Why not use an object instead of `Map`?**
 
-* `Map` allows:
-  * Any key type
-  * Better performance
-  * No prototype collisions
+- `Map` allows:
+  - Any key type
+  - Better performance
+  - No prototype collisions
 
 ---
 
 #### 2. **Problems with `JSON.stringify` as key?**
 
-* Order-sensitive
-* Fails for:
-  * Functions
-  * Circular references
-* Acceptable for simple inputs
+- Order-sensitive
+- Fails for:
+  - Functions
+  - Circular references
+- Acceptable for simple inputs
 
 ---
 
@@ -2298,20 +2296,20 @@ It should:
 
 ### 🧠 Architect-Level Talking Points
 
-* Memoization trades **memory for speed**
-* Great for:
-  * Pure functions
-  * Expensive computations
-* Dangerous for:
-  * Side-effect-heavy functions
+- Memoization trades **memory for speed**
+- Great for:
+  - Pure functions
+  - Expensive computations
+- Dangerous for:
+  - Side-effect-heavy functions
 
 ---
 
 ### 🚩 Common Mistakes
 
-* Caching mutable objects ❌
-* Memory leaks ❌
-* Using memoization blindly ❌
+- Caching mutable objects ❌
+- Memory leaks ❌
+- Using memoization blindly ❌
 
 ## Question 20
 
@@ -2321,10 +2319,10 @@ It should:
 
 Requirements:
 
-* Allow **N requests per T milliseconds**
-* Reject or delay requests beyond the limit
-* Should work per user / per key
-* Clean and reusable design
+- Allow **N requests per T milliseconds**
+- Reject or delay requests beyond the limit
+- Should work per user / per key
+- Clean and reusable design
 
 ### Example
 
@@ -2375,10 +2373,10 @@ limiter.</span><span><span class="hljs-title function_">allow</span></span><span
 
 ### 🧠 Interview-Ready Explanation
 
-* Each key maintains a list of request timestamps
-* Old timestamps outside window are removed
-* If count < limit → allow request
-* Otherwise → reject
+- Each key maintains a list of request timestamps
+- Old timestamps outside window are removed
+- If count < limit → allow request
+- Otherwise → reject
 
 ---
 
@@ -2386,15 +2384,15 @@ limiter.</span><span><span class="hljs-title function_">allow</span></span><span
 
 #### 1. **Why sliding window instead of fixed window?**
 
-* Fixed window causes traffic spikes
-* Sliding window distributes load evenly
+- Fixed window causes traffic spikes
+- Sliding window distributes load evenly
 
 ---
 
 #### 2. **Time & space complexity?**
 
-* Time → O(n) worst-case per request
-* Space → O(limit × keys)
+- Time → O(n) worst-case per request
+- Space → O(limit × keys)
 
 ---
 
@@ -2409,22 +2407,22 @@ limiter.</span><span><span class="hljs-title function_">allow</span></span><span
 
 ### 🧠 Architect-Level Talking Points
 
-* Used in:
-  * APIs
-  * Authentication
-  * DDoS prevention
-* In distributed systems:
-  * Redis-based counters
-  * Lua scripts
-  * Centralized rate limiting
+- Used in:
+  - APIs
+  - Authentication
+  - DDoS prevention
+- In distributed systems:
+  - Redis-based counters
+  - Lua scripts
+  - Centralized rate limiting
 
 ---
 
 ### 🚩 Common Mistakes
 
-* Using global limit ❌
-* Not cleaning old timestamps ❌
-* Memory leak for inactive keys ❌
+- Using global limit ❌
+- Not cleaning old timestamps ❌
+- Memory leak for inactive keys ❌
 
 ## Question 21
 
@@ -2436,11 +2434,11 @@ this is **frontend architecture territory** now. Interviewers ask this to see ho
 
 Requirements:
 
-* `getState()` → returns current state
-* `dispatch(action)` → updates state
-* `subscribe(listener)` → listens to state changes
-* Uses a reducer `(state, action) => newState`
-* Supports unsubscribe
+- `getState()` → returns current state
+- `dispatch(action)` → updates state
+- `subscribe(listener)` → listens to state changes
+- Uses a reducer `(state, action) => newState`
+- Supports unsubscribe
 
 #### Example
 
@@ -2508,13 +2506,13 @@ store.</span><span><span class="hljs-title function_">dispatch</span></span><spa
 
 Say this clearly:
 
-* Store holds **single source of truth**
-* Reducer is a **pure function**
-* `dispatch`:
-  * Computes next state
-  * Notifies subscribers
-* `subscribe` returns an **unsubscribe function**
-* Initialization action sets default state
+- Store holds **single source of truth**
+- Reducer is a **pure function**
+- `dispatch`:
+  - Computes next state
+  - Notifies subscribers
+- `subscribe` returns an **unsubscribe function**
+- Initialization action sets default state
 
 ---
 
@@ -2522,17 +2520,17 @@ Say this clearly:
 
 #### 1. **Why reducer must be pure?**
 
-* Predictable state updates
-* Easier debugging
-* Enables time-travel debugging
+- Predictable state updates
+- Easier debugging
+- Enables time-travel debugging
 
 ---
 
 #### 2. **What happens if state is mutated?**
 
-* UI may not re-render
-* Bugs due to shared references
-* Breaks immutability guarantees
+- UI may not re-render
+- Bugs due to shared references
+- Breaks immutability guarantees
 
 ---
 
@@ -2555,26 +2553,26 @@ Example idea:
 
 ### ⭐ Architect-Level Talking Points
 
-* Redux is just:
-  * Store
-  * Reducer
-  * Subscription
-* Libraries add:
-  * Middleware
-  * DevTools
-  * Performance optimizations
-* Same pattern used in:
-  * Zustand
-  * Recoil (conceptually)
-  * Custom app stores
+- Redux is just:
+  - Store
+  - Reducer
+  - Subscription
+- Libraries add:
+  - Middleware
+  - DevTools
+  - Performance optimizations
+- Same pattern used in:
+  - Zustand
+  - Recoil (conceptually)
+  - Custom app stores
 
 ---
 
 ### 🚩 Common Mistakes
 
-* Multiple stores ❌
-* Side effects inside reducer ❌
-* Forgetting unsubscribe ❌
+- Multiple stores ❌
+- Side effects inside reducer ❌
+- Forgetting unsubscribe ❌
 
 ## Question 22
 
@@ -2586,9 +2584,9 @@ this one **directly tests frontend architect thinking** : immutability + deep up
 
 You must:
 
-* NOT mutate the original object
-* Update only the required path
-* Preserve references for untouched branches
+- NOT mutate the original object
+- Update only the required path
+- Preserve references for untouched branches
 
 ### Example
 
@@ -2629,14 +2627,14 @@ You must:
 
 ### 🧠 Interview-Ready Explanation (Say This)
 
-* Uses recursion to walk the path
-* At each level:
-  * Creates a **shallow copy**
-  * Updates only the required key
-* Unchanged branches retain **reference equality**
-* This is critical for:
-  * React re-renders
-  * Redux performance
+- Uses recursion to walk the path
+- At each level:
+  - Creates a **shallow copy**
+  - Updates only the required key
+- Unchanged branches retain **reference equality**
+- This is critical for:
+  - React re-renders
+  - Redux performance
 
 ---
 
@@ -2644,16 +2642,16 @@ You must:
 
 #### 1. **Why not deep clone the entire object?**
 
-* Expensive
-* Breaks referential equality
-* Causes unnecessary re-renders
+- Expensive
+- Breaks referential equality
+- Causes unnecessary re-renders
 
 ---
 
 #### 2. **How does this help React?**
 
-* `===` comparison works
-* Memoization (`useMemo`, `React.memo`) becomes effective
+- `===` comparison works
+- Memoization (`useMemo`, `React.memo`) becomes effective
 
 ---
 
@@ -2682,21 +2680,21 @@ You must:
 
 ### ⭐ Architect-Level Talking Points
 
-* This is **structural sharing**
-* Used internally by:
-  * Redux
-  * Immer
-  * Immutable.js
-* Avoids deep cloning
-* Scales well with large state trees
+- This is **structural sharing**
+- Used internally by:
+  - Redux
+  - Immer
+  - Immutable.js
+- Avoids deep cloning
+- Scales well with large state trees
 
 ---
 
 ### 🚩 Common Mistakes
 
-* Mutating nested objects ❌
-* Cloning entire tree ❌
-* Forgetting array handling ❌
+- Mutating nested objects ❌
+- Cloning entire tree ❌
+- Forgetting array handling ❌
 
 ## Question 23
 
@@ -2706,10 +2704,10 @@ You must:
 
 Requirements:
 
-* Debounce an async function (like search API)
-* Only the **latest call** should resolve
-* Previous pending calls should be **cancelled / ignored**
-* Preserve `this` and arguments
+- Debounce an async function (like search API)
+- Only the **latest call** should resolve
+- Previous pending calls should be **cancelled / ignored**
+- Preserve `this` and arguments
 
 #### Example (Search)
 
@@ -2756,14 +2754,14 @@ Requirements:
 
 ### 🧠 Interview-Ready Explanation (Say This)
 
-* Uses **debounce** to delay execution
-* Wraps async call inside a Promise
-* Cancels previous pending calls by rejecting them
-* Ensures:
-  * Only the **latest invocation** resolves
-* Prevents:
-  * Race conditions
-  * Stale UI updates
+- Uses **debounce** to delay execution
+- Wraps async call inside a Promise
+- Cancels previous pending calls by rejecting them
+- Ensures:
+  - Only the **latest invocation** resolves
+- Prevents:
+  - Race conditions
+  - Stale UI updates
 
 ---
 
@@ -2771,9 +2769,9 @@ Requirements:
 
 #### 1. **Why is this needed in search/autocomplete?**
 
-* Users type fast
-* Older API calls may resolve later
-* Without cancellation → stale results overwrite new ones
+- Users type fast
+- Older API calls may resolve later
+- Without cancellation → stale results overwrite new ones
 
 ---
 
@@ -2811,19 +2809,19 @@ controller.</span><span><span class="hljs-title function_">abort</span></span><s
 
 ### 🧠 Architect-Level Talking Points
 
-* Debounced async functions:
-  * Improve UX
-  * Reduce server load
-* Cancellation is as important as debouncing
-* Modern apps must handle race conditions explicitly
+- Debounced async functions:
+  - Improve UX
+  - Reduce server load
+- Cancellation is as important as debouncing
+- Modern apps must handle race conditions explicitly
 
 ---
 
 ### 🚩 Common Mistakes
 
-* Ignoring stale promises ❌
-* Letting old responses update UI ❌
-* Not handling cancellation ❌
+- Ignoring stale promises ❌
+- Letting old responses update UI ❌
+- Not handling cancellation ❌
 
 ## Question 24
 
@@ -2831,13 +2829,12 @@ controller.</span><span><span class="hljs-title function_">abort</span></span><s
 
 **Functional composition** , a favorite for **clean-code & architecture** discussions.
 
-
 **Implement `compose` and `pipe`.**
 
-* `compose(f, g, h)` → executes **right to left**
-* `pipe(f, g, h)` → executes **left to right**
-* Should support any number of functions
-* Each function takes a single argument
+- `compose(f, g, h)` → executes **right to left**
+- `pipe(f, g, h)` → executes **left to right**
+- Should support any number of functions
+- Each function takes a single argument
 
 #### Example
 
@@ -2877,15 +2874,15 @@ controller.</span><span><span class="hljs-title function_">abort</span></span><s
 
 ### 🧠 Interview-Ready Explanation (Say This)
 
-* Both return a new function
-* `compose`:
-  * Applies functions from **right to left**
-* `pipe`:
-  * Applies functions from **left to right**
-* Improves:
-  * Readability
-  * Reusability
-  * Testability
+- Both return a new function
+- `compose`:
+  - Applies functions from **right to left**
+- `pipe`:
+  - Applies functions from **left to right**
+- Improves:
+  - Readability
+  - Reusability
+  - Testability
 
 ---
 
@@ -2893,8 +2890,8 @@ controller.</span><span><span class="hljs-title function_">abort</span></span><s
 
 #### 1. **Why prefer `pipe` in UI code?**
 
-* Matches reading order
-* Easier mental model
+- Matches reading order
+- Easier mental model
 
 ---
 
@@ -2913,25 +2910,110 @@ controller.</span><span><span class="hljs-title function_">abort</span></span><s
 
 #### 3. **Real-world usage?**
 
-* Middleware chains
-* Data transformations
-* Redux enhancers
-* Validation pipelines
+- Middleware chains
+- Data transformations
+- Redux enhancers
+- Validation pipelines
 
 ---
 
 ### ⭐ Architect-Level Talking Points
 
-* Functional composition:
-  * Reduces side effects
-  * Encourages pure functions
-* Overuse can hurt readability
-* Balance FP with pragmatism
+- Functional composition:
+  - Reduces side effects
+  - Encourages pure functions
+- Overuse can hurt readability
+- Balance FP with pragmatism
 
 ---
 
 ### 🚩 Common Mistakes
 
-* Forgetting return ❌
-* Wrong execution order ❌
-* Overcomplicating ❌
+- Forgetting return ❌
+- Wrong execution order ❌
+- Overcomplicating ❌
+
+# 🔹 Tricky JavaScript Snippet
+
+## Question 1
+
+**Concept: Closures + `var` vs `let` (VERY COMMON)**
+
+**What will be the output of the following code and why?**
+
+<pre class="overflow-visible! px-0!" data-start="536" data-end="629"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">for</span></span><span> (</span><span><span class="hljs-keyword">var</span></span><span> i = </span><span><span class="hljs-number">0</span></span><span>; i < </span><span><span class="hljs-number">3</span></span><span>; i++) {
+  </span><span><span class="hljs-built_in">setTimeout</span></span><span>(</span><span><span class="hljs-function">() =></span></span><span> {
+    </span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(i);
+  }, </span><span><span class="hljs-number">100</span></span><span>);
+}
+</span></span></code></div></div></pre>
+
+---
+
+### ✅ Correct Output
+
+<pre class="overflow-visible! px-0!" data-start="657" data-end="673"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-txt"><span><span>3
+3
+3
+</span></span></code></div></div></pre>
+
+---
+
+### 🧠 Interview-Ready Explanation
+
+- `var` is **function-scoped** , not block-scoped
+- The loop finishes execution **before** `setTimeout` callbacks run
+- By the time callbacks execute:
+  - `i === 3`
+- All callbacks **share the same `i` reference**
+- Hence, `3` is printed three times
+
+---
+
+### 🔥 Key Concept Tested
+
+- Closures
+- `var` scoping
+- Async behavior
+- Event loop timing
+
+---
+
+### ⭐ Follow-up (Interviewers LOVE This)
+
+**How do you fix it?**
+
+#### Solution 1 – Use `let`
+
+<pre class="overflow-visible! px-0!" data-start="1157" data-end="1239"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">for</span></span><span> (</span><span><span class="hljs-keyword">let</span></span><span> i = </span><span><span class="hljs-number">0</span></span><span>; i < </span><span><span class="hljs-number">3</span></span><span>; i++) {
+  </span><span><span class="hljs-built_in">setTimeout</span></span><span>(</span><span><span class="hljs-function">() =></span></span><span> </span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(i), </span><span><span class="hljs-number">100</span></span><span>);
+}
+</span></span></code></div></div></pre>
+
+Output:
+
+<pre class="overflow-visible! px-0!" data-start="1249" data-end="1265"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-txt"><span><span>0
+1
+2
+</span></span></code></div></div></pre>
+
+👉 `let` is **block-scoped** , each iteration gets its own `i`
+
+---
+
+#### Solution 2 – IIFE (Old-school but important)
+
+<pre class="overflow-visible! px-0!" data-start="1384" data-end="1495"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">for</span></span><span> (</span><span><span class="hljs-keyword">var</span></span><span> i = </span><span><span class="hljs-number">0</span></span><span>; i < </span><span><span class="hljs-number">3</span></span><span>; i++) {
+  (</span><span><span class="hljs-keyword">function</span></span><span> (</span><span><span class="hljs-params">j</span></span><span>) {
+    </span><span><span class="hljs-built_in">setTimeout</span></span><span>(</span><span><span class="hljs-function">() =></span></span><span> </span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(j), </span><span><span class="hljs-number">100</span></span><span>);
+  })(i);
+}
+</span></span></code></div></div></pre>
+
+---
+
+### 🚩 Common Candidate Mistake
+
+“Because setTimeout runs after loop” ❌
+
+❗ That’s incomplete — **scoping + closure** must be mentioned.
