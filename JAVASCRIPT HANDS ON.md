@@ -1287,3 +1287,1139 @@ Async version:
 - Overwriting listeners ❌
 - Forgetting cleanup ❌
 - Tight coupling with business logic ❌
+
+## Question 11
+
+**Topic: `Array.prototype.reduce` Polyfill**
+
+**Implement a polyfill for `Array.prototype.reduce`.**
+
+Your implementation should:
+
+- Work like native `reduce`
+- Accept:
+  - Callback `(accumulator, currentValue, index, array)`
+  - Optional `initialValue`
+- Handle edge cases correctly
+
+#### Example
+
+<pre class="overflow-visible! px-0!" data-start="471" data-end="535"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span>[</span><span><span class="hljs-number">1</span></span><span>, </span><span><span class="hljs-number">2</span></span><span>, </span><span><span class="hljs-number">3</span></span><span>].</span><span><span class="hljs-title function_">myReduce</span></span><span>(</span><span><span class="hljs-function">(<span class="hljs-params">acc, curr</span></span></span><span>) => acc + curr, </span><span><span class="hljs-number">0</span></span><span>); </span><span><span class="hljs-comment">// 6</span></span><span>
+</span></span></code></div></div></pre>
+
+---
+
+### ✅ Interview-Ready Answer (Full Polyfill)
+
+<pre class="overflow-visible! px-0!" data-start="587" data-end="1235"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-title class_">Array</span></span><span>.</span><span><span class="hljs-property"><span class="hljs-keyword">prototype</span></span></span><span>.</span><span><span class="hljs-property">myReduce</span></span><span> = </span><span><span class="hljs-keyword">function</span></span><span> (</span><span><span class="hljs-params">callback, initialValue</span></span><span>) {
+  </span><span><span class="hljs-keyword">if</span></span><span> (</span><span><span class="hljs-keyword">typeof</span></span><span> callback !== </span><span><span class="hljs-string">"function"</span></span><span>) {
+    </span><span><span class="hljs-keyword">throw</span></span><span> </span><span><span class="hljs-keyword">new</span></span><span> </span><span><span class="hljs-title class_">TypeError</span></span><span>(callback + </span><span><span class="hljs-string">" is not a function"</span></span><span>);
+  }
+
+  </span><span><span class="hljs-keyword">const</span></span><span> array = </span><span><span class="hljs-variable language_">this</span></span><span>;
+  </span><span><span class="hljs-keyword">let</span></span><span> accumulator;
+  </span><span><span class="hljs-keyword">let</span></span><span> startIndex = </span><span><span class="hljs-number">0</span></span><span>;
+
+  </span><span><span class="hljs-keyword">if</span></span><span> (</span><span><span class="hljs-variable language_">arguments</span></span><span>.</span><span><span class="hljs-property">length</span></span><span> > </span><span><span class="hljs-number">1</span></span><span>) {
+    accumulator = initialValue;
+  } </span><span><span class="hljs-keyword">else</span></span><span> {
+    </span><span><span class="hljs-keyword">if</span></span><span> (array.</span><span><span class="hljs-property">length</span></span><span> === </span><span><span class="hljs-number">0</span></span><span>) {
+      </span><span><span class="hljs-keyword">throw</span></span><span> </span><span><span class="hljs-keyword">new</span></span><span> </span><span><span class="hljs-title class_">TypeError</span></span><span>(</span><span><span class="hljs-string">"Reduce of empty array with no initial value"</span></span><span>);
+    }
+    accumulator = array[</span><span><span class="hljs-number">0</span></span><span>];
+    startIndex = </span><span><span class="hljs-number">1</span></span><span>;
+  }
+
+  </span><span><span class="hljs-keyword">for</span></span><span> (</span><span><span class="hljs-keyword">let</span></span><span> i = startIndex; i < array.</span><span><span class="hljs-property">length</span></span><span>; i++) {
+    </span><span><span class="hljs-keyword">if</span></span><span> (i </span><span><span class="hljs-keyword">in</span></span><span> array) {
+      accumulator = </span><span><span class="hljs-title function_">callback</span></span><span>(accumulator, array[i], i, array);
+    }
+  }
+
+  </span><span><span class="hljs-keyword">return</span></span><span> accumulator;
+};
+</span></span></code></div></div></pre>
+
+---
+
+### 🧠 Interview-Ready Explanation
+
+- Validates callback
+- Handles presence/absence of `initialValue`
+- Throws correct error on empty array
+- Skips sparse array holes (`i in array`)
+- Matches native behavior closely
+
+---
+
+### 🔥 Follow-up Questions Interviewers Ask
+
+#### 1. **Why check `i in array`?**
+
+- Native `reduce` skips empty slots in sparse arrays
+
+---
+
+#### 2. **What happens without `initialValue`?**
+
+- First element becomes accumulator
+- Iteration starts from index `1`
+
+---
+
+#### 3. **Can `reduce` replace `map` and `filter`?**
+
+Yes — but readability suffers.
+
+<pre class="overflow-visible! px-0!" data-start="1809" data-end="1892"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span>array.</span><span><span class="hljs-title function_">reduce</span></span><span>(</span><span><span class="hljs-function">(<span class="hljs-params">acc, curr</span></span></span><span>) => {
+  acc.</span><span><span class="hljs-title function_">push</span></span><span>(curr * </span><span><span class="hljs-number">2</span></span><span>);
+  </span><span><span class="hljs-keyword">return</span></span><span> acc;
+}, []);
+</span></span></code></div></div></pre>
+
+---
+
+### ⭐ Architect-Level Talking Points
+
+- `reduce` enables:
+  - Data transformations
+  - Aggregations
+  - Immutable updates
+- Overuse can hurt readability
+- Prefer clarity over cleverness
+
+---
+
+### 🚩 Common Mistakes
+
+- Ignoring empty array case ❌
+- Not handling `initialValue` ❌
+- Breaking sparse array behavior ❌
+
+## Question 12
+
+**Topic: Flatten Deeply Nested Arrays**
+
+**Implement a function to flatten a deeply nested array.**
+
+Requirements:
+
+- Flatten to a single-level array
+- Handle arbitrary nesting depth
+- Do NOT use `Array.prototype.flat()`
+
+#### Example
+
+<pre class="overflow-visible! px-0!" data-start="409" data-end="470"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-title function_">flatten</span></span><span>([</span><span><span class="hljs-number">1</span></span><span>, [</span><span><span class="hljs-number">2</span></span><span>, [</span><span><span class="hljs-number">3</span></span><span>, [</span><span><span class="hljs-number">4</span></span><span>]], </span><span><span class="hljs-number">5</span></span><span>]]); 
+</span><span><span class="hljs-comment">// [1, 2, 3, 4, 5]</span></span><span>
+</span></span></code></div></div></pre>
+
+---
+
+### ✅ Interview-Ready Answer (Recursive – Most Expected)
+
+<pre class="overflow-visible! px-0!" data-start="534" data-end="796"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">flatten</span></span><span>(</span><span><span class="hljs-params">arr</span></span><span>) {
+  </span><span><span class="hljs-keyword">const</span></span><span> result = [];
+
+  </span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">helper</span></span><span>(</span><span><span class="hljs-params">input</span></span><span>) {
+    </span><span><span class="hljs-keyword">for</span></span><span> (</span><span><span class="hljs-keyword">let</span></span><span> item </span><span><span class="hljs-keyword">of</span></span><span> input) {
+      </span><span><span class="hljs-keyword">if</span></span><span> (</span><span><span class="hljs-title class_">Array</span></span><span>.</span><span><span class="hljs-title function_">isArray</span></span><span>(item)) {
+        </span><span><span class="hljs-title function_">helper</span></span><span>(item);
+      } </span><span><span class="hljs-keyword">else</span></span><span> {
+        result.</span><span><span class="hljs-title function_">push</span></span><span>(item);
+      }
+    }
+  }
+
+  </span><span><span class="hljs-title function_">helper</span></span><span>(arr);
+  </span><span><span class="hljs-keyword">return</span></span><span> result;
+}
+</span></span></code></div></div></pre>
+
+---
+
+### 🧠 Interview-Ready Explanation
+
+- Uses recursion to traverse nested arrays
+- Depth-first traversal
+- Pushes non-array values into result
+- Simple and readable
+
+---
+
+### 🔥 Follow-up Questions Interviewers Ask
+
+#### 1. **Time & space complexity?**
+
+- Time → **O(n)** (visits every element once)
+- Space → **O(n)** (result + call stack)
+
+---
+
+#### 2. **What if nesting is very deep?**
+
+- Risk of stack overflow
+- Use iterative approach instead
+
+---
+
+### ⭐ Iterative Solution (Senior-Level)
+
+<pre class="overflow-visible! px-0!" data-start="1289" data-end="1562"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">flatten</span></span><span>(</span><span><span class="hljs-params">arr</span></span><span>) {
+  </span><span><span class="hljs-keyword">const</span></span><span> result = [];
+  </span><span><span class="hljs-keyword">const</span></span><span> stack = [...arr];
+
+  </span><span><span class="hljs-keyword">while</span></span><span> (stack.</span><span><span class="hljs-property">length</span></span><span>) {
+    </span><span><span class="hljs-keyword">const</span></span><span> item = stack.</span><span><span class="hljs-title function_">pop</span></span><span>();
+
+    </span><span><span class="hljs-keyword">if</span></span><span> (</span><span><span class="hljs-title class_">Array</span></span><span>.</span><span><span class="hljs-title function_">isArray</span></span><span>(item)) {
+      stack.</span><span><span class="hljs-title function_">push</span></span><span>(...item);
+    } </span><span><span class="hljs-keyword">else</span></span><span> {
+      result.</span><span><span class="hljs-title function_">push</span></span><span>(item);
+    }
+  }
+
+  </span><span><span class="hljs-keyword">return</span></span><span> result.</span><span><span class="hljs-title function_">reverse</span></span><span>();
+}
+</span></span></code></div></div></pre>
+
+---
+
+### 🔥 Interview Bonus: `reduce` Version
+
+<pre class="overflow-visible! px-0!" data-start="1610" data-end="1771"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">flatten</span></span><span>(</span><span><span class="hljs-params">arr</span></span><span>) {
+  </span><span><span class="hljs-keyword">return</span></span><span> arr.</span><span><span class="hljs-title function_">reduce</span></span><span>(</span><span><span class="hljs-function">(<span class="hljs-params">acc, curr</span></span></span><span>) => {
+    </span><span><span class="hljs-keyword">return</span></span><span> acc.</span><span><span class="hljs-title function_">concat</span></span><span>(
+      </span><span><span class="hljs-title class_">Array</span></span><span>.</span><span><span class="hljs-title function_">isArray</span></span><span>(curr) ? </span><span><span class="hljs-title function_">flatten</span></span><span>(curr) : curr
+    );
+  }, []);
+}
+</span></span></code></div></div></pre>
+
+---
+
+#### 🚩 Common Mistakes
+
+- Mutating input array ❌
+- Forgetting deep nesting ❌
+- Stack overflow risk ❌
+
+## Question 13
+
+**Topic: `call` & `apply` Polyfills**
+
+**Implement polyfills for `Function.prototype.call` and `Function.prototype.apply`.**
+
+Requirements:
+
+- Explicitly bind `this`
+- Accept arguments correctly
+- Work for any function
+- Avoid modifying the context permanently
+
+### Example
+
+<pre class="overflow-visible! px-0!" data-start="441" data-end="653"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">greet</span></span><span>(</span><span><span class="hljs-params">city, country</span></span><span>) {
+  </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-string">`<span class="hljs-subst">${<span class="hljs-variable language_">this</span></span></span></span><span>.name} from </span><span><span class="hljs-subst">${city}</span></span><span>, </span><span><span class="hljs-subst">${country}</span></span><span>`;
+}
+
+</span><span><span class="hljs-keyword">const</span></span><span> person = { </span><span><span class="hljs-attr">name</span></span><span>: </span><span><span class="hljs-string">"Amit"</span></span><span> };
+
+greet.</span><span><span class="hljs-title function_">myCall</span></span><span>(person, </span><span><span class="hljs-string">"Delhi"</span></span><span>, </span><span><span class="hljs-string">"India"</span></span><span>); 
+greet.</span><span><span class="hljs-title function_">myApply</span></span><span>(person, [</span><span><span class="hljs-string">"Delhi"</span></span><span>, </span><span><span class="hljs-string">"India"</span></span><span>]);
+</span></span></code></div></div></pre>
+
+---
+
+### ✅ Interview-Ready Answer (Correct & Clean)
+
+### `call` Polyfill
+
+<pre class="overflow-visible! px-0!" data-start="728" data-end="983"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-title class_">Function</span></span><span>.</span><span><span class="hljs-property"><span class="hljs-keyword">prototype</span></span></span><span>.</span><span><span class="hljs-property">myCall</span></span><span> = </span><span><span class="hljs-keyword">function</span></span><span> (</span><span><span class="hljs-params">context, ...args</span></span><span>) {
+  context = context || globalThis;
+
+  </span><span><span class="hljs-keyword">const</span></span><span> fnSymbol = </span><span><span class="hljs-title class_">Symbol</span></span><span>();
+  context[fnSymbol] = </span><span><span class="hljs-variable language_">this</span></span><span>;
+
+  </span><span><span class="hljs-keyword">const</span></span><span> result = context[fnSymbol](...args);
+  </span><span><span class="hljs-keyword">delete</span></span><span> context[fnSymbol];
+
+  </span><span><span class="hljs-keyword">return</span></span><span> result;
+};
+</span></span></code></div></div></pre>
+
+---
+
+### `apply` Polyfill
+
+<pre class="overflow-visible! px-0!" data-start="1012" data-end="1270"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-title class_">Function</span></span><span>.</span><span><span class="hljs-property"><span class="hljs-keyword">prototype</span></span></span><span>.</span><span><span class="hljs-property">myApply</span></span><span> = </span><span><span class="hljs-keyword">function</span></span><span> (</span><span><span class="hljs-params">context, args = []</span></span><span>) {
+  context = context || globalThis;
+
+  </span><span><span class="hljs-keyword">const</span></span><span> fnSymbol = </span><span><span class="hljs-title class_">Symbol</span></span><span>();
+  context[fnSymbol] = </span><span><span class="hljs-variable language_">this</span></span><span>;
+
+  </span><span><span class="hljs-keyword">const</span></span><span> result = context[fnSymbol](...args);
+  </span><span><span class="hljs-keyword">delete</span></span><span> context[fnSymbol];
+
+  </span><span><span class="hljs-keyword">return</span></span><span> result;
+};
+</span></span></code></div></div></pre>
+
+---
+
+### 🧠 Interview-Ready Explanation
+
+- JS functions are objects
+- We temporarily attach the function to the context
+- Execute it so `this` points to the context
+- Use `Symbol` to avoid property collision
+- Clean up afterward
+
+---
+
+### 🔥 Follow-up Questions Interviewers Ask
+
+#### 1. **Why use `Symbol`?**
+
+- Prevents overwriting existing properties
+- Ensures uniqueness
+
+---
+
+#### 2. **What if context is `null` or `undefined`?**
+
+- Defaults to `globalThis`
+- Matches native behavior (non-strict mode)
+
+---
+
+#### 3. **Difference between `call` & `apply`?**
+
+- `call` → arguments individually
+- `apply` → arguments as array
+
+---
+
+### ⭐ Senior-Level Insight
+
+- These polyfills explain how:
+  - `bind`
+  - `new`
+  - method invocation
+
+    actually work internally
+
+---
+
+### 🚩 Common Mistakes
+
+- Forgetting cleanup ❌
+- Mutating context permanently ❌
+- Ignoring `null` context ❌
+
+## Question 14
+
+**Topic: Implement the `new` Operator**
+
+**Implement a custom `new` operator (`myNew`).**
+
+Your implementation should:
+
+- Create a new object
+- Set the prototype correctly
+- Bind `this` to the new object
+- Return the correct value
+
+#### Example
+
+<pre class="overflow-visible! px-0!" data-start="418" data-end="605"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">Person</span></span><span>(</span><span><span class="hljs-params">name, age</span></span><span>) {
+  </span><span><span class="hljs-variable language_">this</span></span><span>.</span><span><span class="hljs-property">name</span></span><span> = name;
+  </span><span><span class="hljs-variable language_">this</span></span><span>.</span><span><span class="hljs-property">age</span></span><span> = age;
+}
+
+</span><span><span class="hljs-keyword">const</span></span><span> p = </span><span><span class="hljs-title function_">myNew</span></span><span>(</span><span><span class="hljs-title class_">Person</span></span><span>, </span><span><span class="hljs-string">"Amit"</span></span><span>, </span><span><span class="hljs-number">30</span></span><span>);
+</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(p.</span><span><span class="hljs-property">name</span></span><span>); </span><span><span class="hljs-comment">// Amit</span></span><span>
+</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(p </span><span><span class="hljs-keyword">instanceof</span></span><span> </span><span><span class="hljs-title class_">Person</span></span><span>); </span><span><span class="hljs-comment">// true</span></span><span>
+</span></span></code></div></div></pre>
+
+---
+
+### ✅ Interview-Ready Answer (Correct Implementation)
+
+<pre class="overflow-visible! px-0!" data-start="666" data-end="1023"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">myNew</span></span><span>(</span><span><span class="hljs-params">Constructor, ...args</span></span><span>) {
+  </span><span><span class="hljs-comment">// 1. Create a new object</span></span><span>
+  </span><span><span class="hljs-keyword">const</span></span><span> obj = </span><span><span class="hljs-title class_">Object</span></span><span>.</span><span><span class="hljs-title function_">create</span></span><span>(</span><span><span class="hljs-title class_">Constructor</span></span><span>.</span><span><span class="hljs-property"><span class="hljs-keyword">prototype</span></span></span><span>);
+
+  </span><span><span class="hljs-comment">// 2. Call constructor with `this` bound to obj</span></span><span>
+  </span><span><span class="hljs-keyword">const</span></span><span> result = </span><span><span class="hljs-title class_">Constructor</span></span><span>.</span><span><span class="hljs-title function_">apply</span></span><span>(obj, args);
+
+  </span><span><span class="hljs-comment">// 3. If constructor returns an object, use it</span></span><span>
+  </span><span><span class="hljs-keyword">return</span></span><span> result !== </span><span><span class="hljs-literal">null</span></span><span> && </span><span><span class="hljs-keyword">typeof</span></span><span> result === </span><span><span class="hljs-string">"object"</span></span><span>
+    ? result
+    : obj;
+}
+</span></span></code></div></div></pre>
+
+---
+
+### 🧠 Interview-Ready Explanation (Say This Clearly)
+
+The `new` keyword does **four things** :
+
+1. Creates a new empty object
+2. Links it to `Constructor.prototype`
+3. Binds `this` to the new object
+4. Returns the object (unless constructor returns another object)
+
+This implementation follows the same steps.
+
+---
+
+### 🔥 Follow-up Questions Interviewers Ask
+
+#### 1. **Why `Object.create` instead of `{}`?**
+
+- Ensures correct prototype chain
+- `{}` does not link to `Constructor.prototype`
+
+---
+
+#### 2. **What if constructor returns a primitive?**
+
+- Ignored
+- Newly created object is returned
+
+---
+
+#### 3. **How does `instanceof` work here?**
+
+- Prototype chain contains `Constructor.prototype`
+
+---
+
+### ⭐ Architect-Level Talking Points
+
+- Understanding `new` helps with:
+  - Prototypal inheritance
+  - Memory efficiency
+  - Debugging framework internals
+- `class` is just syntax sugar over this behavior
+
+---
+
+### 🚩 Common Mistakes
+
+- Forgetting prototype linking ❌
+- Always returning constructor result ❌
+- Using arrow functions as constructors ❌
+
+## Question 15
+
+**Topic: Currying & Partial Application**
+
+**Implement a `curry` function.**
+
+It should:
+
+- Transform a function with multiple arguments
+- Into a sequence of functions each taking one (or more) arguments
+- Execute only when all arguments are provided
+
+### Example
+
+<pre class="overflow-visible! px-0!" data-start="464" data-end="640"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">sum</span></span><span>(</span><span><span class="hljs-params">a, b, c</span></span><span>) {
+  </span><span><span class="hljs-keyword">return</span></span><span> a + b + c;
+}
+
+</span><span><span class="hljs-keyword">const</span></span><span> curriedSum = </span><span><span class="hljs-title function_">curry</span></span><span>(sum);
+
+</span><span><span class="hljs-title function_">curriedSum</span></span><span>(</span><span><span class="hljs-number">1</span></span><span>)(</span><span><span class="hljs-number">2</span></span><span>)(</span><span><span class="hljs-number">3</span></span><span>);     </span><span><span class="hljs-comment">// 6</span></span><span>
+</span><span><span class="hljs-title function_">curriedSum</span></span><span>(</span><span><span class="hljs-number">1</span></span><span>, </span><span><span class="hljs-number">2</span></span><span>)(</span><span><span class="hljs-number">3</span></span><span>);    </span><span><span class="hljs-comment">// 6</span></span><span>
+</span><span><span class="hljs-title function_">curriedSum</span></span><span>(</span><span><span class="hljs-number">1</span></span><span>)(</span><span><span class="hljs-number">2</span></span><span>, </span><span><span class="hljs-number">3</span></span><span>);    </span><span><span class="hljs-comment">// 6</span></span><span>
+</span></span></code></div></div></pre>
+
+---
+
+### ✅ Interview-Ready Answer (Flexible & Correct)
+
+<pre class="overflow-visible! px-0!" data-start="697" data-end="949"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">curry</span></span><span>(</span><span><span class="hljs-params">fn</span></span><span>) {
+  </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">curried</span></span><span>(</span><span><span class="hljs-params">...args</span></span><span>) {
+    </span><span><span class="hljs-keyword">if</span></span><span> (args.</span><span><span class="hljs-property">length</span></span><span> >= fn.</span><span><span class="hljs-property">length</span></span><span>) {
+      </span><span><span class="hljs-keyword">return</span></span><span> fn.</span><span><span class="hljs-title function_">apply</span></span><span>(</span><span><span class="hljs-variable language_">this</span></span><span>, args);
+    }
+
+    </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-keyword">function</span></span><span> (</span><span><span class="hljs-params">...nextArgs</span></span><span>) {
+      </span><span><span class="hljs-keyword">return</span></span><span> curried.</span><span><span class="hljs-title function_">apply</span></span><span>(</span><span><span class="hljs-variable language_">this</span></span><span>, args.</span><span><span class="hljs-title function_">concat</span></span><span>(nextArgs));
+    };
+  };
+}
+</span></span></code></div></div></pre>
+
+---
+
+### 🧠 Interview-Ready Explanation
+
+- `fn.length` gives number of expected parameters
+- `curried` collects arguments using closure
+- Once enough arguments are collected:
+  - Original function is executed
+- Supports flexible argument grouping
+
+---
+
+### 🔥 Follow-up Questions Interviewers Ask
+
+#### 1. **Difference between currying & partial application?**
+
+| Currying               | Partial Application  |
+| ---------------------- | -------------------- |
+| One argument at a time | Some arguments fixed |
+| Functional programming | Utility-based        |
+| `f(a)(b)(c)`           | `f(a, b)(c)`         |
+
+---
+
+#### 2. **Real-world use cases?**
+
+- Reusable configuration
+- Logging utilities
+- Functional pipelines
+- Redux-style reducers
+
+---
+
+### ⭐ Senior-Level Enhancement (Infinite Currying)
+
+<pre class="overflow-visible! px-0!" data-start="1673" data-end="1805"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">infiniteSum</span></span><span>(</span><span><span class="hljs-params">a</span></span><span>) {
+  </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-keyword">function</span></span><span> (</span><span><span class="hljs-params">b</span></span><span>) {
+    </span><span><span class="hljs-keyword">if</span></span><span> (b === </span><span><span class="hljs-literal">undefined</span></span><span>) </span><span><span class="hljs-keyword">return</span></span><span> a;
+    </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-title function_">infiniteSum</span></span><span>(a + b);
+  };
+}
+</span></span></code></div></div></pre>
+
+Usage:
+
+<pre class="overflow-visible! px-0!" data-start="1814" data-end="1856"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-title function_">infiniteSum</span></span><span>(</span><span><span class="hljs-number">1</span></span><span>)(</span><span><span class="hljs-number">2</span></span><span>)(</span><span><span class="hljs-number">3</span></span><span>)(</span><span><span class="hljs-number">4</span></span><span>)(); </span><span><span class="hljs-comment">// 10</span></span><span>
+</span></span></code></div></div></pre>
+
+---
+
+### 🚩 Common Mistakes
+
+- Ignoring function arity
+- Losing `this`
+- Not handling multiple arguments
+
+## Question 16
+
+**Topic: Type Coercion & Tricky Outputs**
+
+**What will be the output of the following code snippets and WHY?**
+
+#### Snippet 1
+
+<pre class="overflow-visible! px-0!" data-start="321" data-end="396"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>([] + []);
+</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>([] + {});
+</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>({} + []);
+</span></span></code></div></div></pre>
+
+---
+
+### ✅ Correct Output
+
+<pre class="overflow-visible! px-0!" data-start="424" data-end="473"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-txt"><span><span>""
+"[object Object]"
+"[object Object]"
+</span></span></code></div></div></pre>
+
+---
+
+### 🧠 Interview-Ready Explanation
+
+#### Key Rule
+
+> `+` operator triggers **type coercion**
+>
+> Objects are converted using `ToPrimitive`
+
+---
+
+#### Breakdown
+
+#### `[] + []`
+
+- Both arrays → `""`
+- `"" + ""` → empty string
+
+#### `[] + {}`
+
+- `[]` → `""`
+- `{}` → `"[object Object]"`
+- Result → `"[object Object]"`
+
+#### `{}` + `[]`
+
+⚠️ Tricky one
+
+- `{}` is treated as an **empty block** , not an object
+- Expression becomes:
+
+<pre class="overflow-visible! px-0!" data-start="900" data-end="913"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span>+[]
+</span></span></code></div></div></pre>
+
+- `+[]` → `0`
+- But in `console.log({} + [])`, `{}` is parsed as object
+- Object → `"[object Object]"`
+
+---
+
+### ❓ Snippet 2
+
+<pre class="overflow-visible! px-0!" data-start="1039" data-end="1170"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"5"</span></span><span> - </span><span><span class="hljs-number">1</span></span><span>);
+</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"5"</span></span><span> + </span><span><span class="hljs-number">1</span></span><span>);
+</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-literal">true</span></span><span> + </span><span><span class="hljs-literal">false</span></span><span>);
+</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-literal">null</span></span><span> + </span><span><span class="hljs-number">1</span></span><span>);
+</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-literal">undefined</span></span><span> + </span><span><span class="hljs-number">1</span></span><span>);
+</span></span></code></div></div></pre>
+
+---
+
+### ✅ Correct Output
+
+<pre class="overflow-visible! px-0!" data-start="1198" data-end="1223"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-txt"><span><span>4
+"51"
+1
+1
+NaN
+</span></span></code></div></div></pre>
+
+---
+
+### 🧠 Explanation (Say This Confidently)
+
+- `-` → numeric coercion
+- `+` → string concatenation if one operand is string
+- `true` → `1`, `false` → `0`
+- `null` → `0`
+- `undefined` → `NaN`
+
+---
+
+### ❓ Snippet 3 (Equality Madness)
+
+<pre class="overflow-visible! px-0!" data-start="1459" data-end="1597"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-literal">false</span></span><span> == </span><span><span class="hljs-number">0</span></span><span>);
+</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-literal">false</span></span><span> == </span><span><span class="hljs-string">""</span></span><span>);
+</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-number">0</span></span><span> == </span><span><span class="hljs-string">""</span></span><span>);
+</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-literal">null</span></span><span> == </span><span><span class="hljs-literal">undefined</span></span><span>);
+</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-literal">null</span></span><span> == </span><span><span class="hljs-number">0</span></span><span>);
+</span></span></code></div></div></pre>
+
+---
+
+### ✅ Output
+
+<pre class="overflow-visible! px-0!" data-start="1617" data-end="1653"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-txt"><span><span>true
+true
+true
+true
+false
+</span></span></code></div></div></pre>
+
+---
+
+### 🧠 Golden Interview Line (MEMORIZE)
+
+> \*\*`==` performs coercion, `===` does not.
+>
+> Never explain equality without mentioning coercion rules.\*\*
+
+---
+
+### ⭐ Senior-Level Rule of Thumb
+
+- Use `===` always
+- Understand `==` for debugging legacy code only
+- `null == undefined` is the **only intentional exception**
+
+---
+
+### 🚩 Common Candidate Mistakes
+
+- Guessing outputs ❌
+- Saying “JS is weird” ❌
+- Not explaining coercion steps ❌
+
+## Question 17
+
+**Topic: Retry Mechanism with Exponential Backoff**
+
+---
+
+### ❓ Interview Question
+
+**Implement a function `retry(fn, retries, delay)`**
+
+It should:
+
+- Retry an async function on failure
+- Retry up to `retries` times
+- Increase delay exponentially between retries
+- Reject after all retries fail
+
+#### Example
+
+<pre class="overflow-visible! px-0!" data-start="447" data-end="527"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-title function_">retry</span></span><span>(fetchData, </span><span><span class="hljs-number">3</span></span><span>, </span><span><span class="hljs-number">500</span></span><span>)
+  .</span><span><span class="hljs-title function_">then</span></span><span>(</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-property">log</span></span><span>)
+  .</span><span><span class="hljs-title function_">catch</span></span><span>(</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-property">error</span></span><span>);
+</span></span></code></div></div></pre>
+
+Retry delays:
+
+<pre class="overflow-visible! px-0!" data-start="543" data-end="574"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre!"><span><span>500ms → 1000ms → 2000ms
+</span></span></code></div></div></pre>
+
+---
+
+### ✅ Interview-Ready Answer (Clean & Practical)
+
+<pre class="overflow-visible! px-0!" data-start="630" data-end="1020"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">retry</span></span><span>(</span><span><span class="hljs-params">fn, retries, delay</span></span><span>) {
+  </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-keyword">new</span></span><span> </span><span><span class="hljs-title class_">Promise</span></span><span>(</span><span><span class="hljs-function">(<span class="hljs-params">resolve, reject</span></span></span><span>) => {
+    </span><span><span class="hljs-title function_">fn</span></span><span>()
+      .</span><span><span class="hljs-title function_">then</span></span><span>(resolve)
+      .</span><span><span class="hljs-title function_">catch</span></span><span>(</span><span><span class="hljs-function"><span class="hljs-params">error</span></span></span><span> => {
+        </span><span><span class="hljs-keyword">if</span></span><span> (retries === </span><span><span class="hljs-number">0</span></span><span>) {
+          </span><span><span class="hljs-title function_">reject</span></span><span>(error);
+          </span><span><span class="hljs-keyword">return</span></span><span>;
+        }
+
+        </span><span><span class="hljs-built_in">setTimeout</span></span><span>(</span><span><span class="hljs-function">() =></span></span><span> {
+          </span><span><span class="hljs-title function_">retry</span></span><span>(fn, retries - </span><span><span class="hljs-number">1</span></span><span>, delay * </span><span><span class="hljs-number">2</span></span><span>)
+            .</span><span><span class="hljs-title function_">then</span></span><span>(resolve)
+            .</span><span><span class="hljs-title function_">catch</span></span><span>(reject);
+        }, delay);
+      });
+  });
+}
+</span></span></code></div></div></pre>
+
+---
+
+### 🧠 Interview-Ready Explanation
+
+- Calls `fn`
+- If it fails:
+  - Check retry count
+  - Wait for `delay`
+  - Retry with doubled delay
+- Uses recursion for clarity
+- Preserves promise chain
+
+---
+
+### 🔥 Follow-up Questions Interviewers Ask
+
+#### 1. **Why exponential backoff?**
+
+- Prevents server overload
+- Improves stability
+- Industry standard (AWS, Google)
+
+---
+
+#### 2. **How do you add jitter?** (Senior-level)
+
+<pre class="overflow-visible! px-0!" data-start="1441" data-end="1521"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">const</span></span><span> jitter = </span><span><span class="hljs-title class_">Math</span></span><span>.</span><span><span class="hljs-title function_">random</span></span><span>() * delay;
+</span><span><span class="hljs-built_in">setTimeout</span></span><span>(..., delay + jitter);
+</span></span></code></div></div></pre>
+
+---
+
+#### 3. **How do you cancel retries?**
+
+- Use `AbortController`
+- Or external cancellation flag
+
+---
+
+### ⭐ Async/Await Version (Cleaner)
+
+<pre class="overflow-visible! px-0!" data-start="1664" data-end="1905"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">async</span></span><span> </span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">retry</span></span><span>(</span><span><span class="hljs-params">fn, retries, delay</span></span><span>) {
+  </span><span><span class="hljs-keyword">try</span></span><span> {
+    </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-keyword">await</span></span><span> </span><span><span class="hljs-title function_">fn</span></span><span>();
+  } </span><span><span class="hljs-keyword">catch</span></span><span> (err) {
+    </span><span><span class="hljs-keyword">if</span></span><span> (retries === </span><span><span class="hljs-number">0</span></span><span>) </span><span><span class="hljs-keyword">throw</span></span><span> err;
+    </span><span><span class="hljs-keyword">await</span></span><span> </span><span><span class="hljs-keyword">new</span></span><span> </span><span><span class="hljs-title class_">Promise</span></span><span>(</span><span><span class="hljs-function"><span class="hljs-params">res</span></span></span><span> => </span><span><span class="hljs-built_in">setTimeout</span></span><span>(res, delay));
+    </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-title function_">retry</span></span><span>(fn, retries - </span><span><span class="hljs-number">1</span></span><span>, delay * </span><span><span class="hljs-number">2</span></span><span>);
+  }
+}
+</span></span></code></div></div></pre>
+
+---
+
+### 🚩 Common Mistakes
+
+- Infinite retries ❌
+- Not returning promises ❌
+- Fixed delay (no backoff) ❌
+
+## Question 18
+
+**Topic: Limit Concurrent Async Requests (Promise Pool)**
+
+**Implement a function `promisePool(tasks, limit)`**
+
+- `tasks` → array of functions returning promises
+- `limit` → max number of concurrent executions
+- Execute all tasks
+- Resolve with results **in the same order**
+
+#### Example
+
+<pre class="overflow-visible! px-0!" data-start="472" data-end="629"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">const</span></span><span> tasks = [
+  </span><span><span class="hljs-function">() =></span></span><span> </span><span><span class="hljs-title function_">fetchData</span></span><span>(</span><span><span class="hljs-number">1</span></span><span>),
+  </span><span><span class="hljs-function">() =></span></span><span> </span><span><span class="hljs-title function_">fetchData</span></span><span>(</span><span><span class="hljs-number">2</span></span><span>),
+  </span><span><span class="hljs-function">() =></span></span><span> </span><span><span class="hljs-title function_">fetchData</span></span><span>(</span><span><span class="hljs-number">3</span></span><span>),
+  </span><span><span class="hljs-function">() =></span></span><span> </span><span><span class="hljs-title function_">fetchData</span></span><span>(</span><span><span class="hljs-number">4</span></span><span>)
+];
+
+</span><span><span class="hljs-title function_">promisePool</span></span><span>(tasks, </span><span><span class="hljs-number">2</span></span><span>).</span><span><span class="hljs-title function_">then</span></span><span>(</span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-property">log</span></span><span>);
+</span></span></code></div></div></pre>
+
+---
+
+### ✅ Interview-Ready Answer (Clean & Efficient)
+
+<pre class="overflow-visible! px-0!" data-start="685" data-end="1373"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">promisePool</span></span><span>(</span><span><span class="hljs-params">tasks, limit</span></span><span>) {
+  </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-keyword">new</span></span><span> </span><span><span class="hljs-title class_">Promise</span></span><span>(</span><span><span class="hljs-function">(<span class="hljs-params">resolve, reject</span></span></span><span>) => {
+    </span><span><span class="hljs-keyword">const</span></span><span> results = [];
+    </span><span><span class="hljs-keyword">let</span></span><span> inFlight = </span><span><span class="hljs-number">0</span></span><span>;
+    </span><span><span class="hljs-keyword">let</span></span><span> index = </span><span><span class="hljs-number">0</span></span><span>;
+
+    </span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">runNext</span></span><span>(</span><span><span class="hljs-params"></span></span><span>) {
+      </span><span><span class="hljs-keyword">if</span></span><span> (index === tasks.</span><span><span class="hljs-property">length</span></span><span> && inFlight === </span><span><span class="hljs-number">0</span></span><span>) {
+        </span><span><span class="hljs-title function_">resolve</span></span><span>(results);
+        </span><span><span class="hljs-keyword">return</span></span><span>;
+      }
+
+      </span><span><span class="hljs-keyword">while</span></span><span> (inFlight < limit && index < tasks.</span><span><span class="hljs-property">length</span></span><span>) {
+        </span><span><span class="hljs-keyword">const</span></span><span> currentIndex = index;
+        </span><span><span class="hljs-keyword">const</span></span><span> task = tasks[index++];
+        inFlight++;
+
+        </span><span><span class="hljs-title function_">task</span></span><span>()
+          .</span><span><span class="hljs-title function_">then</span></span><span>(</span><span><span class="hljs-function"><span class="hljs-params">result</span></span></span><span> => {
+            results[currentIndex] = result;
+          })
+          .</span><span><span class="hljs-title function_">catch</span></span><span>(reject)
+          .</span><span><span class="hljs-title function_">finally</span></span><span>(</span><span><span class="hljs-function">() =></span></span><span> {
+            inFlight--;
+            </span><span><span class="hljs-title function_">runNext</span></span><span>();
+          });
+      }
+    }
+
+    </span><span><span class="hljs-title function_">runNext</span></span><span>();
+  });
+}
+</span></span></code></div></div></pre>
+
+---
+
+### 🧠 Interview-Ready Explanation
+
+- Controls concurrency using `inFlight` counter
+- Starts tasks until limit is reached
+- On completion:
+  - Stores result at correct index
+  - Launches next task
+- Resolves only when:
+  - All tasks started
+  - All promises settled
+
+---
+
+### 🔥 Follow-up Questions Interviewers Ask
+
+#### 1. **Sequential vs parallel?**
+
+- Sequential → limit = 1
+- Parallel → limit = tasks.length
+- Pool → controlled parallelism
+
+---
+
+#### 2. **What if one task fails?**
+
+- Current implementation fails fast
+- Can be modified to collect errors
+
+---
+
+#### 3. **Async/Await version?**
+
+<pre class="overflow-visible! px-0!" data-start="1973" data-end="2294"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">async</span></span><span> </span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">promisePool</span></span><span>(</span><span><span class="hljs-params">tasks, limit</span></span><span>) {
+  </span><span><span class="hljs-keyword">const</span></span><span> results = [];
+  </span><span><span class="hljs-keyword">let</span></span><span> index = </span><span><span class="hljs-number">0</span></span><span>;
+
+  </span><span><span class="hljs-keyword">async</span></span><span> </span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">worker</span></span><span>(</span><span><span class="hljs-params"></span></span><span>) {
+    </span><span><span class="hljs-keyword">while</span></span><span> (index < tasks.</span><span><span class="hljs-property">length</span></span><span>) {
+      </span><span><span class="hljs-keyword">const</span></span><span> current = index++;
+      results[current] = </span><span><span class="hljs-keyword">await</span></span><span> tasks[current]();
+    }
+  }
+
+  </span><span><span class="hljs-keyword">await</span></span><span> </span><span><span class="hljs-title class_">Promise</span></span><span>.</span><span><span class="hljs-title function_">all</span></span><span>(</span><span><span class="hljs-title class_">Array</span></span><span>(limit).</span><span><span class="hljs-title function_">fill</span></span><span>(</span><span><span class="hljs-number">0</span></span><span>).</span><span><span class="hljs-title function_">map</span></span><span>(worker));
+  </span><span><span class="hljs-keyword">return</span></span><span> results;
+}
+</span></span></code></div></div></pre>
+
+---
+
+### ⭐ Architect-Level Talking Points
+
+- Used in:
+  - API batching
+  - Image loading
+  - Background processing
+- Prevents:
+  - Network congestion
+  - Rate-limit violations
+
+---
+
+### 🚩 Common Mistakes
+
+- Losing result order ❌
+- Launching all promises ❌
+- Race conditions ❌
+
+## Question 19
+
+**Topic: Memoization (Caching Function Results)**
+
+**Implement a `memoize` function.**
+
+It should:
+
+- Cache results of function calls
+- Return cached result for same inputs
+- Work with multiple arguments
+- Improve performance for expensive computations
+
+### Example
+
+<pre class="overflow-visible! px-0!" data-start="465" data-end="660"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">slowAdd</span></span><span>(</span><span><span class="hljs-params">a, b</span></span><span>) {
+  </span><span><span class="hljs-variable language_">console</span></span><span>.</span><span><span class="hljs-title function_">log</span></span><span>(</span><span><span class="hljs-string">"Computing..."</span></span><span>);
+  </span><span><span class="hljs-keyword">return</span></span><span> a + b;
+}
+
+</span><span><span class="hljs-keyword">const</span></span><span> memoizedAdd = </span><span><span class="hljs-title function_">memoize</span></span><span>(slowAdd);
+
+</span><span><span class="hljs-title function_">memoizedAdd</span></span><span>(</span><span><span class="hljs-number">2</span></span><span>, </span><span><span class="hljs-number">3</span></span><span>); </span><span><span class="hljs-comment">// Computing... → 5</span></span><span>
+</span><span><span class="hljs-title function_">memoizedAdd</span></span><span>(</span><span><span class="hljs-number">2</span></span><span>, </span><span><span class="hljs-number">3</span></span><span>); </span><span><span class="hljs-comment">// 5 (cached)</span></span><span>
+</span></span></code></div></div></pre>
+
+---
+
+### ✅ Interview-Ready Answer (Simple & Effective)
+
+<pre class="overflow-visible! px-0!" data-start="717" data-end="1003"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">memoize</span></span><span>(</span><span><span class="hljs-params">fn</span></span><span>) {
+  </span><span><span class="hljs-keyword">const</span></span><span> cache = </span><span><span class="hljs-keyword">new</span></span><span> </span><span><span class="hljs-title class_">Map</span></span><span>();
+
+  </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-keyword">function</span></span><span> (</span><span><span class="hljs-params">...args</span></span><span>) {
+    </span><span><span class="hljs-keyword">const</span></span><span> key = </span><span><span class="hljs-title class_">JSON</span></span><span>.</span><span><span class="hljs-title function_">stringify</span></span><span>(args);
+
+    </span><span><span class="hljs-keyword">if</span></span><span> (cache.</span><span><span class="hljs-title function_">has</span></span><span>(key)) {
+      </span><span><span class="hljs-keyword">return</span></span><span> cache.</span><span><span class="hljs-title function_">get</span></span><span>(key);
+    }
+
+    </span><span><span class="hljs-keyword">const</span></span><span> result = fn.</span><span><span class="hljs-title function_">apply</span></span><span>(</span><span><span class="hljs-variable language_">this</span></span><span>, args);
+    cache.</span><span><span class="hljs-title function_">set</span></span><span>(key, result);
+    </span><span><span class="hljs-keyword">return</span></span><span> result;
+  };
+}
+</span></span></code></div></div></pre>
+
+---
+
+### 🧠 Interview-Ready Explanation
+
+- Uses closure to store cache
+- `Map` for efficient lookup
+- Arguments serialized as cache key
+- Preserves `this` using `apply`
+
+---
+
+### 🔥 Follow-up Questions Interviewers Ask
+
+#### 1. **Why not use an object instead of `Map`?**
+
+- `Map` allows:
+  - Any key type
+  - Better performance
+  - No prototype collisions
+
+---
+
+#### 2. **Problems with `JSON.stringify` as key?**
+
+- Order-sensitive
+- Fails for:
+  - Functions
+  - Circular references
+- Acceptable for simple inputs
+
+---
+
+### ⭐ Senior-Level Enhancement (Reference-based Cache)
+
+<pre class="overflow-visible! px-0!" data-start="1575" data-end="1820"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">function</span></span><span> </span><span><span class="hljs-title function_">memoize</span></span><span>(</span><span><span class="hljs-params">fn</span></span><span>) {
+  </span><span><span class="hljs-keyword">const</span></span><span> cache = </span><span><span class="hljs-keyword">new</span></span><span> </span><span><span class="hljs-title class_">WeakMap</span></span><span>();
+
+  </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-keyword">function</span></span><span> (</span><span><span class="hljs-params">arg</span></span><span>) {
+    </span><span><span class="hljs-keyword">if</span></span><span> (cache.</span><span><span class="hljs-title function_">has</span></span><span>(arg)) {
+      </span><span><span class="hljs-keyword">return</span></span><span> cache.</span><span><span class="hljs-title function_">get</span></span><span>(arg);
+    }
+
+    </span><span><span class="hljs-keyword">const</span></span><span> result = fn.</span><span><span class="hljs-title function_">call</span></span><span>(</span><span><span class="hljs-variable language_">this</span></span><span>, arg);
+    cache.</span><span><span class="hljs-title function_">set</span></span><span>(arg, result);
+    </span><span><span class="hljs-keyword">return</span></span><span> result;
+  };
+}
+</span></span></code></div></div></pre>
+
+💡 Best for object-based arguments.
+
+---
+
+### 🧠 Architect-Level Talking Points
+
+- Memoization trades **memory for speed**
+- Great for:
+  - Pure functions
+  - Expensive computations
+- Dangerous for:
+  - Side-effect-heavy functions
+
+---
+
+### 🚩 Common Mistakes
+
+- Caching mutable objects ❌
+- Memory leaks ❌
+- Using memoization blindly ❌
+
+## Question 20
+
+**Topic: Rate Limiter (System Design + JS)**
+
+**Implement a rate limiter.**
+
+Requirements:
+
+- Allow **N requests per T milliseconds**
+- Reject or delay requests beyond the limit
+- Should work per user / per key
+- Clean and reusable design
+
+### Example
+
+<pre class="overflow-visible! px-0!" data-start="459" data-end="640"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">const</span></span><span> limiter = </span><span><span class="hljs-keyword">new</span></span><span> </span><span><span class="hljs-title class_">RateLimiter</span></span><span>(</span><span><span class="hljs-number">3</span></span><span>, </span><span><span class="hljs-number">1000</span></span><span>);
+
+limiter.</span><span><span class="hljs-title function_">allow</span></span><span>(</span><span><span class="hljs-string">"user1"</span></span><span>); </span><span><span class="hljs-comment">// true</span></span><span>
+limiter.</span><span><span class="hljs-title function_">allow</span></span><span>(</span><span><span class="hljs-string">"user1"</span></span><span>); </span><span><span class="hljs-comment">// true</span></span><span>
+limiter.</span><span><span class="hljs-title function_">allow</span></span><span>(</span><span><span class="hljs-string">"user1"</span></span><span>); </span><span><span class="hljs-comment">// true</span></span><span>
+limiter.</span><span><span class="hljs-title function_">allow</span></span><span>(</span><span><span class="hljs-string">"user1"</span></span><span>); </span><span><span class="hljs-comment">// false</span></span><span>
+</span></span></code></div></div></pre>
+
+---
+
+### ✅ Interview-Ready Answer (Sliding Window – Practical)
+
+<pre class="overflow-visible! px-0!" data-start="705" data-end="1267"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-js"><span><span><span class="hljs-keyword">class</span></span><span> </span><span><span class="hljs-title class_">RateLimiter</span></span><span> {
+  </span><span><span class="hljs-title function_">constructor</span></span><span>(</span><span><span class="hljs-params">limit, interval</span></span><span>) {
+    </span><span><span class="hljs-variable language_">this</span></span><span>.</span><span><span class="hljs-property">limit</span></span><span> = limit;
+    </span><span><span class="hljs-variable language_">this</span></span><span>.</span><span><span class="hljs-property">interval</span></span><span> = interval;
+    </span><span><span class="hljs-variable language_">this</span></span><span>.</span><span><span class="hljs-property">store</span></span><span> = </span><span><span class="hljs-keyword">new</span></span><span> </span><span><span class="hljs-title class_">Map</span></span><span>();
+  }
+
+  </span><span><span class="hljs-title function_">allow</span></span><span>(</span><span><span class="hljs-params">key</span></span><span>) {
+    </span><span><span class="hljs-keyword">const</span></span><span> now = </span><span><span class="hljs-title class_">Date</span></span><span>.</span><span><span class="hljs-title function_">now</span></span><span>();
+
+    </span><span><span class="hljs-keyword">if</span></span><span> (!</span><span><span class="hljs-variable language_">this</span></span><span>.</span><span><span class="hljs-property">store</span></span><span>.</span><span><span class="hljs-title function_">has</span></span><span>(key)) {
+      </span><span><span class="hljs-variable language_">this</span></span><span>.</span><span><span class="hljs-property">store</span></span><span>.</span><span><span class="hljs-title function_">set</span></span><span>(key, []);
+    }
+
+    </span><span><span class="hljs-keyword">const</span></span><span> timestamps = </span><span><span class="hljs-variable language_">this</span></span><span>.</span><span><span class="hljs-property">store</span></span><span>.</span><span><span class="hljs-title function_">get</span></span><span>(key);
+
+    </span><span><span class="hljs-comment">// Remove old timestamps</span></span><span>
+    </span><span><span class="hljs-keyword">while</span></span><span> (timestamps.</span><span><span class="hljs-property">length</span></span><span> && timestamps[</span><span><span class="hljs-number">0</span></span><span>] <= now - </span><span><span class="hljs-variable language_">this</span></span><span>.</span><span><span class="hljs-property">interval</span></span><span>) {
+      timestamps.</span><span><span class="hljs-title function_">shift</span></span><span>();
+    }
+
+    </span><span><span class="hljs-keyword">if</span></span><span> (timestamps.</span><span><span class="hljs-property">length</span></span><span> < </span><span><span class="hljs-variable language_">this</span></span><span>.</span><span><span class="hljs-property">limit</span></span><span>) {
+      timestamps.</span><span><span class="hljs-title function_">push</span></span><span>(now);
+      </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-literal">true</span></span><span>;
+    }
+
+    </span><span><span class="hljs-keyword">return</span></span><span> </span><span><span class="hljs-literal">false</span></span><span>;
+  }
+}
+</span></span></code></div></div></pre>
+
+---
+
+### 🧠 Interview-Ready Explanation
+
+- Each key maintains a list of request timestamps
+- Old timestamps outside window are removed
+- If count < limit → allow request
+- Otherwise → reject
+
+---
+
+### 🔥 Follow-up Questions Interviewers Ask
+
+#### 1. **Why sliding window instead of fixed window?**
+
+- Fixed window causes traffic spikes
+- Sliding window distributes load evenly
+
+---
+
+#### 2. **Time & space complexity?**
+
+- Time → O(n) worst-case per request
+- Space → O(limit × keys)
+
+---
+
+### ⭐ Senior-Level Optimization (Token Bucket – Mention Only)
+
+<pre class="overflow-visible! px-0!" data-start="1815" data-end="1911"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(var(--sticky-padding-top)+9*var(--spacing))]"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-txt"><span><span>- Tokens added at fixed rate
+- Each request consumes one token
+- Allows burst traffic
+</span></span></code></div></div></pre>
+
+---
+
+### 🧠 Architect-Level Talking Points
+
+- Used in:
+  - APIs
+  - Authentication
+  - DDoS prevention
+- In distributed systems:
+  - Redis-based counters
+  - Lua scripts
+  - Centralized rate limiting
+
+---
+
+### 🚩 Common Mistakes
+
+- Using global limit ❌
+- Not cleaning old timestamps ❌
+- Memory leak for inactive keys ❌
