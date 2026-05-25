@@ -42,293 +42,12 @@ When designing large-scale frontend systems:
 Avoid old pattern:
 
 ```
-components/
-hooks/
-utils/
-pages/
-```
-
-Instead use **feature/domain-based architecture** :
-
-```
-src/
- ├── core/                # app setup, providers, routing
- ├── shared/              # reusable UI & utilities
- │    ├── components/
- │    ├── hooks/
- │    └── utils/
- ├── features/
- │    ├── auth/
- │    │    ├── api/
- │    │    ├── components/
- │    │    ├── hooks/
- │    │    ├── store/
- │    │    └── pages/
- │    │
- │    ├── dashboard/
- │    └── payments/
- │
- ├── services/            # axios, websocket, interceptors
- ├── store/               # global store
- └── types/
-```
-
-### Why?
-
-- Teams can own features independently
-- Easier scaling across multiple squads
-- Easier lazy loading
-- Better maintainability
-
-# 🧠 3. State Management Strategy (Architect-level)
-
-We should NOT use single global state for everything.
-
-### My layered approach:
-
-| Type                    | Tool                         |
-| ----------------------- | ---------------------------- |
-| UI local state          | useState                     |
-| Component complex logic | useReducer                   |
-| Server state            | React Query / TanStack Query |
-| Global state            | Redux Toolkit / Zustand      |
-| Form state              | React Hook Form              |
-
-### Why React Query for server state?
-
-Avoid:
-
-- unnecessary Redux usage
-- manual caching
-- complex loading handling
-
-### Example (React Query)
-
-```
-import { useQuery } from '@tanstack/react-query'
-import axios from 'axios'
-
-const fetchUsers = async () => {
-  const { data } = await axios.get('/api/users')
-  return data
-}
-
-export const useUsers = () => {
-  return useQuery({
-    queryKey: ['users'],
-    queryFn: fetchUsers,
-    staleTime: 1000 * 60 * 5
-  })
-}
-```
-
-# ⚡ 4. Performance Optimization (Very Important for Architect Role)
-
-### a) Code Splitting
-
-Use route-based splitting:
-
-```
-import { lazy, Suspense } from 'react'
-
-const Dashboard = lazy(() => import('./features/dashboard/Dashboard'))
-
-}>
-```
-
-### b) Memoization
-
-Avoid unnecessary re-renders:
-
-```
-const ExpensiveComponent = React.memo(({ data }) => {
-  console.log("render")
-  return {data}
-})
-```
-
-### c) useMemo & useCallback
-
-```
-const sortedList = useMemo(() => {
-  return list.sort((a, b) => a.price - b.price)
-}, [list])
-```
-
-### d) Virtualization for large lists
-
-Use:
-
-- react-window
-- react-virtualized
-
----
-
-# 🧩 5. Microfrontend (For Multiple Teams)
-
-If multiple teams working:
-
-Use:
-
-- Module Federation (Webpack)
-- Microfrontend architecture
-
-Benefits:
-
-- Independent deployments
-- Separate ownership
-- Faster scaling org-wise
-
----
-
-# 🧪 6. Testing Strategy
-
-| Type           | Tool                  |
-| -------------- | --------------------- |
-| Unit test      | Jest                  |
-| Component test | React Testing Library |
-| E2E            | Playwright / Cypress  |
-| Visual test    | Chromatic             |
-
-Example:
-
-```
-import { render, screen } from '@testing-library/react'
-import Button from './Button'
-
-test('renders button text', () => {
-  render(Click)
-  expect(screen.getByText('Click')).toBeInTheDocument()
-})
-```
-
-# 🚀 7. CI/CD & Code Quality
-
-### Mandatory for senior role answer:
-
-**Pre-commit:**
-
-- ESLint
-- Prettier
-- Husky
-
-**CI/CD pipeline:**
-
-- Run tests
-- Lint check
-- Build check
-- Bundle size check
-- SonarQube (optional)
-
-**Deployment:**
-
-- Vercel / Netlify / AWS
-- Canary deployment
-- Feature flags (LaunchDarkly)
-
----
-
-# 🔐 8. Security Considerations
-
-Senior candidates MUST mention:
-
-- XSS prevention
-- Sanitization
-- Secure token storage (httpOnly cookies)
-- CSP headers
-- API interceptors
-
----
-
-# 🧠 9. How I Lead as Tech Lead
-
-As Senior Lead:
-
-- Define coding standards
-- PR review strategy
-- Performance budget
-- Mentoring devs
-- Architecture documentation
-- RFC process before big changes
-
----
-
-# 🎯 How to End Answer in Interview (Very Strong Closing)
-
-“I focus not only on writing React components but on building a scalable frontend architecture that multiple teams can work on efficiently for years. My decisions always balance performance, developer experience, and business scalability.”
-
-## **Question 2: React Rendering & Reconciliation (Core but Deep)**
-
-### ❓ Question
-
-**How does React’s reconciliation algorithm work, and what role do keys play in optimizing rendering? Also, what problems can arise if keys are not used correctly?**
-
----
-
-### ✅ Answer (What interviewers expect at your level)
-
-React’s reconciliation is the process of **diffing the previous Virtual DOM with the new Virtual DOM** to determine the minimal set of changes required to update the real DOM efficiently.
-
----
-
-### 🔹 1. Core Principle of Reconciliation
-
-React uses a **heuristic O(n) diffing algorithm** instead of a costly O(n³) tree comparison.
-
-It makes two key assumptions:
-
-1. **Different element types → completely different trees**
-2. **Keys help identify stable elements across renders**
-
----
-
-### 🔹 2. Diffing Behavior
-
-#### a. Same Type Elements
-
-- React updates only the changed attributes
-- Recursively compares children
-
-#### b. Different Type Elements
-
-- React**unmounts the old tree**
-- Mounts a completely new one
-
-👉 This is expensive and resets state
-
----
-
-### 🔹 3. List Diffing (Where Keys Matter Most)
-
-Without keys:
-
-- React compares elements**by index**
-- Leads to inefficient updates and bugs
-
-With keys:
-
-- React can**match elements correctly across renders**
-- Enables reordering, insertion, deletion efficiently
-
----
-
-### 🔹 4. Example
-
-```
 // Without keys
 items.map(item => <li>{item.name}</li>)
 
 // With keys
 items.map(item => <li key={item.id}>{item.name}</li>)
 ```
-
-```
-// Without keys
-items.map(item => {item.name})
-
-// With keys
-items.map(item => {item.name})
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
 
 ---
 
@@ -347,8 +66,8 @@ Keys help React:
 #### 🚨 Using Index as Key (Common Pitfall)
 
 ```
-items.map((item, index) => {item.name})
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+items.map((item, index) => <li key={index}>{item.name}</li>)
+```
 
 **Issues:**
 
@@ -425,7 +144,7 @@ useEffect(() => {
     console.log("Cleanup runs");
   };
 }, [dependency]);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ### Execution Flow:
 
@@ -446,7 +165,7 @@ useEffect(() => {
 
 ```
 useEffect(() => {})
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 - Runs after**every render**
 
@@ -456,7 +175,7 @@ useEffect(() => {})
 
 ```
 useEffect(() => {}, [])
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 - Runs**once (mount only)**
 
@@ -466,7 +185,7 @@ useEffect(() => {}, [])
 
 ```
 useEffect(() => {}, [a, b])
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 - Runs when**a or b changes**
 
@@ -484,7 +203,7 @@ useEffect(() => {
     console.log(count); // stale value
   }, 1000);
 }, []);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ### 🔴 Problem:
 
@@ -505,7 +224,7 @@ useEffect(() => {
 
   return () => clearInterval(id);
 }, [count]);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 #### Option 2: Use ref (better for performance)
 
@@ -523,7 +242,7 @@ useEffect(() => {
 
   return () => clearInterval(id);
 }, []);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -535,7 +254,7 @@ useEffect(() => {
 useEffect(() => {
   setData(fetchData());
 }, [data]);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 👉 Causes infinite re-renders
 
@@ -557,7 +276,7 @@ useEffect(() => {
   fetchData();
   document.title = "Hello";
 }, []);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ✅ Good:
 
@@ -569,7 +288,7 @@ useEffect(() => {
 useEffect(() => {
   document.title = "Hello";
 }, []);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 👉 Each effect should handle **one concern**
 
@@ -685,21 +404,21 @@ function Parent() {
 
   return (
     <>
-       setCount(count + 1)}>
+      <button onClick={() => setCount(count + 1)}>
         Increment
-      
+      </button>
 
-      
-    
+      <Child />
+    </>
   );
 }
 
 function Child() {
   console.log("Child rendered");
 
-  return Child Component;
+  return <div>Child Component</div>;
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -718,7 +437,7 @@ When button is clicked:
 
 ```
 setCount(count + 1)
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 This updates state in `Parent`.
 
@@ -741,9 +460,9 @@ Even though:
 const Child = React.memo(function Child() {
   console.log("Child rendered");
 
-  return Child Component;
+  return <div>Child Component</div>;
 });
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -781,7 +500,7 @@ Meaning:
 
 ```
 prevProps === nextProps
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 for primitive values and object references.
 
@@ -790,8 +509,8 @@ for primitive values and object references.
 # 🔴 Problem Example
 
 ```
-
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+<Child user={{ name: "John" }} />
+```
 
 Even if values are same:
 
@@ -810,7 +529,9 @@ So:
 const user = useMemo(() => {
   return { name: "John" };
 }, []);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+
+<Child user={user} />
+```
 
 ---
 
@@ -820,7 +541,7 @@ Without `useMemo`:
 
 ```
 { name: "John" }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 creates a NEW object every render.
 
@@ -856,9 +577,9 @@ function Parent() {
     console.log("clicked");
   };
 
-  return ;
+  return <Child onClick={handleClick} />;
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -868,7 +589,7 @@ Each render creates:
 
 ```
 const handleClick = () => {}
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 new function reference.
 
@@ -886,7 +607,7 @@ So:
 const handleClick = useCallback(() => {
   console.log("clicked");
 }, []);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -975,7 +696,7 @@ Solutions:
 const filteredItems = useMemo(() => {
   return items.filter(item => item.active);
 }, [items]);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -1064,7 +785,7 @@ useEffect(() => {
     console.log("Cleanup runs");
   };
 }, [dependency]);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ### Execution Flow:
 
@@ -1085,7 +806,7 @@ useEffect(() => {
 
 ```
 useEffect(() => {})
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 - Runs after**every render**
 
@@ -1095,7 +816,7 @@ useEffect(() => {})
 
 ```
 useEffect(() => {}, [])
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 - Runs**once (mount only)**
 
@@ -1105,7 +826,7 @@ useEffect(() => {}, [])
 
 ```
 useEffect(() => {}, [a, b])
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 - Runs when**a or b changes**
 
@@ -1123,7 +844,7 @@ useEffect(() => {
     console.log(count); // stale value
   }, 1000);
 }, []);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ### 🔴 Problem:
 
@@ -1144,7 +865,7 @@ useEffect(() => {
 
   return () => clearInterval(id);
 }, [count]);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 #### Option 2: Use ref (better for performance)
 
@@ -1162,7 +883,7 @@ useEffect(() => {
 
   return () => clearInterval(id);
 }, []);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -1174,7 +895,7 @@ useEffect(() => {
 useEffect(() => {
   setData(fetchData());
 }, [data]);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 👉 Causes infinite re-renders
 
@@ -1196,7 +917,7 @@ useEffect(() => {
   fetchData();
   document.title = "Hello";
 }, []);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ✅ Good:
 
@@ -1208,7 +929,7 @@ useEffect(() => {
 useEffect(() => {
   document.title = "Hello";
 }, []);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 👉 Each effect should handle **one concern**
 
@@ -1340,15 +1061,15 @@ function Accordion() {
 
   return (
     <>
-       setIsOpen(!isOpen)}>
+      <button onClick={() => setIsOpen(!isOpen)}>
         Toggle
-      
+      </button>
 
-      {isOpen && Content}
-    
+      {isOpen && <div>Content</div>}
+    </>
   );
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -1356,7 +1077,7 @@ function Accordion() {
 
 ```
 const [isOpen, setIsOpen] = useState(false);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 creates local component state.
 
@@ -1385,7 +1106,7 @@ Putting temporary UI state into Redux:
 
 ```
 reduxStore.modalOpen
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 This creates:
 
@@ -1411,12 +1132,12 @@ const ThemeContext = createContext();
 
 function App() {
   return (
-    
-      
-    
+    <ThemeContext.Provider value="dark">
+      <Dashboard />
+    </ThemeContext.Provider>
   );
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -1428,7 +1149,7 @@ Any component can consume it:
 
 ```
 const theme = useContext(ThemeContext);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 without manually passing props through multiple layers.
 
@@ -1439,8 +1160,10 @@ without manually passing props through multiple layers.
 Without Context:
 
 ```
-
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+<App theme={theme}>
+  <Layout theme={theme}>
+    <Page theme={theme}>
+```
 
 This becomes:
 
@@ -1464,14 +1187,14 @@ Problem:
 ## Example Problem
 
 ```
-
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+<AuthContext.Provider value={{ user, login }}>
+```
 
 Each render creates:
 
 ```
 { user, login }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 new object reference.
 
@@ -1485,7 +1208,9 @@ Result:
 
 ```
 const value = useMemo(() => ({ user, login }), [user]);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+
+<AuthContext.Provider value={value}>
+```
 
 ---
 
@@ -1530,7 +1255,7 @@ Redux is useful when:
 
 ```
 dispatch(addToCart(product));
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Redux flow:
 
@@ -1564,7 +1289,7 @@ Bad:
 
 ```
 reduxStore.users = apiResponse
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Why bad?
 
@@ -1634,7 +1359,7 @@ const { data, isLoading } = useQuery({
   queryKey: ["users"],
   queryFn: fetchUsers,
 });
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -1774,14 +1499,14 @@ This is extremely common in:
 Imagine this search input:
 
 ```
-
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+<input onChange={handleSearch} />
+```
 
 If the user types:
 
 ```
 react
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 The browser triggers:
 
@@ -1855,11 +1580,15 @@ export default function SearchComponent() {
   }, [debouncedQuery]);
 
   return (
-     setQuery(e.target.value)}
+    <input
+      type="text"
+      placeholder="Search..."
+      value={query}
+      onChange={(e) => setQuery(e.target.value)}
     />
   );
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -1871,7 +1600,7 @@ export default function SearchComponent() {
 
 ```
 const [query, setQuery] = useState("");
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 This stores:
 
@@ -1884,7 +1613,7 @@ This stores:
 
 ```
 const [debouncedQuery, setDebouncedQuery] = useState("");
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 This stores:
 
@@ -1907,7 +1636,7 @@ useEffect(() => {
     clearTimeout(timer);
   };
 }, [query]);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -1917,7 +1646,7 @@ Whenever `query` changes:
 
 ```
 [query]
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 the effect runs again.
 
@@ -1929,19 +1658,19 @@ User types:
 
 ```
 r → re → rea
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ### First keystroke
 
 ```
 query = "r"
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Effect schedules:
 
 ```
 setTimeout(..., 500)
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -1951,7 +1680,7 @@ User types again:
 
 ```
 query = "re"
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 React now:
 
@@ -1976,7 +1705,7 @@ Only after user stops typing for 500ms:
 return () => {
   clearTimeout(timer);
 };
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Without cleanup:
 
@@ -1996,7 +1725,7 @@ useEffect(() => {
 
   console.log("API Call:", debouncedQuery);
 }, [debouncedQuery]);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -2030,7 +1759,7 @@ onChange={(e) => {
     fetchData(e.target.value);
   }, 500);
 }}
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -2057,7 +1786,7 @@ This is NOT proper debouncing.
 
 ```
 const debouncedSearch = debounce(fetchData, 500);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 inside component render.
 
@@ -2099,7 +1828,7 @@ const debouncedSearch = useCallback(
   }, 500),
   []
 );
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -2133,13 +1862,13 @@ User searches:
 
 ```
 react
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Then quickly:
 
 ```
 redux
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 If `react` response arrives later:
 
@@ -2216,13 +1945,13 @@ Suppose we have:
 
 ```
 count = 5
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 After update:
 
 ```
 count = 6
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 We want access to:
 
@@ -2249,7 +1978,7 @@ function usePrevious(value) {
 
   return ref.current;
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -2264,17 +1993,17 @@ export default function App() {
   const previousCount = usePrevious(count);
 
   return (
-    
-      Current: {count}
-      Previous: {previousCount}
+    <div>
+      <h2>Current: {count}</h2>
+      <h2>Previous: {previousCount}</h2>
 
-       setCount(count + 1)}>
+      <button onClick={() => setCount(count + 1)}>
         Increment
-      
-    
+      </button>
+    </div>
   );
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -2288,7 +2017,7 @@ This is the most important part.
 
 ```
 const ref = useRef();
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -2300,7 +2029,7 @@ const ref = useRef();
 {
   current: undefined
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Important properties:
 
@@ -2318,19 +2047,19 @@ Suppose:
 
 ```
 count = 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 During render:
 
 ```
 return ref.current;
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 At this point:
 
 ```
 ref.current === undefined
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 because effect has not run yet.
 
@@ -2339,7 +2068,7 @@ So UI shows:
 ```
 Current: 0
 Previous: undefined
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -2349,7 +2078,7 @@ Previous: undefined
 useEffect(() => {
   ref.current = value;
 }, [value]);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 After render commits:
 
@@ -2360,7 +2089,7 @@ Now:
 
 ```
 ref.current = 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -2372,7 +2101,7 @@ Now:
 
 ```
 count = 1
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Component re-renders.
 
@@ -2380,13 +2109,13 @@ BUT:
 
 ```
 ref.current
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 still contains:
 
 ```
 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 because effect for new render has not run yet.
 
@@ -2395,7 +2124,7 @@ So:
 ```
 Current: 1
 Previous: 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Exactly what we wanted.
 
@@ -2407,13 +2136,13 @@ After render completes:
 
 ```
 ref.current = 1
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Now next render will access:
 
 ```
 Previous: 1
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -2427,13 +2156,13 @@ This is VERY important interview knowledge.
 
 ```
 const [previous, setPrevious] = useState();
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Then:
 
 ```
 setPrevious(value);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -2478,7 +2207,7 @@ Understanding timing is critical.
 
 ```
 Component executes
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 During this phase:
 
@@ -2499,7 +2228,7 @@ Now `useEffect` executes:
 
 ```
 ref.current = value;
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 This timing is exactly why previous value works.
 
@@ -2513,7 +2242,7 @@ This timing is exactly why previous value works.
 
 ```
 ref.current = value;
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 inside component body.
 
@@ -2550,7 +2279,7 @@ Always update refs inside:
 
 ```
 ref.current = 10;
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Developers sometimes expect UI update.
 
@@ -2599,7 +2328,7 @@ function usePrevious(value, initialValue) {
 
   return ref.current;
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -2609,13 +2338,13 @@ Instead of:
 
 ```
 undefined
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 we can initialize:
 
 ```
 usePrevious(count, 0)
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Better UX and predictable behavior.
 
@@ -2654,12 +2383,12 @@ function Counter() {
   }
 
   return (
-    
+    <button onClick={handleClick}>
       Increment
-    
+    </button>
   );
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -2681,7 +2410,7 @@ Whenever React re-renders:
 
 ```
 Counter()
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 runs AGAIN from top to bottom.
 
@@ -2697,13 +2426,13 @@ React executes:
 
 ```
 Counter()
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Now:
 
 ```
 let count = 0;
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 creates a brand new variable in memory.
 
@@ -2715,19 +2444,19 @@ UI appears.
 
 ```
 count++;
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Now count becomes:
 
 ```
 1
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Console prints:
 
 ```
 1
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Looks fine.
 
@@ -2741,7 +2470,7 @@ Again executes:
 
 ```
 Counter()
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 from the beginning.
 
@@ -2749,7 +2478,7 @@ So this line runs AGAIN:
 
 ```
 let count = 0;
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 A NEW variable is created.
 
@@ -2779,7 +2508,7 @@ React internally does something conceptually like:
 ReactInternalStorage = {
   state: [0]
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 When component re-renders:
 
@@ -2797,7 +2526,7 @@ That’s why state survives renders.
 
 ```
 const ref = useRef(0);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -2809,7 +2538,7 @@ It returns an object:
 {
   current: 0
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -2819,7 +2548,7 @@ Unlike normal variables:
 
 ```
 let count = 0;
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 React preserves this ref object between renders.
 
@@ -2831,7 +2560,7 @@ React preserves this ref object between renders.
 const ref = {
   current: 0
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 React stores this box somewhere safe.
 
@@ -2847,7 +2576,7 @@ With normal variables:
 
 ```
 let count = 0;
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 new variable created every render.
 
@@ -2855,7 +2584,7 @@ With `useRef`:
 
 ```
 const ref = useRef(0);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 same object reused every render.
 
@@ -2869,7 +2598,7 @@ same object reused every render.
 
 ```
 const ref = useRef(0);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 React creates:
 
@@ -2878,7 +2607,7 @@ Memory Box A
 {
   current: 0
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -2893,7 +2622,7 @@ Memory Box A
 {
   current: 0
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -2906,7 +2635,7 @@ Memory Box A
 {
   current: 0
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -2932,7 +2661,7 @@ Example:
 
 ```
 ref.current = 10;
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 You are mutating object property.
 
@@ -2940,7 +2669,7 @@ React sees:
 
 ```
 same object reference
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 So React says:
 
@@ -2958,7 +2687,7 @@ No re-render happens.
 
 ```
 setCount(10);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 React internally schedules:
 
@@ -2972,7 +2701,7 @@ because state is reactive.
 
 ```
 ref.current = 10;
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 React does NOT care.
 
@@ -2994,25 +2723,27 @@ function Example() {
   console.log("render");
 
   return (
-    
-       {
+    <div>
+      <button
+        onClick={() => {
           ref.current++;
           console.log(ref.current);
         }}
       >
         Update Ref
-      
+      </button>
 
-       {
+      <button
+        onClick={() => {
           setState(state + 1);
         }}
       >
         Update State
-      
-    
+      </button>
+    </div>
   );
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3024,7 +2755,7 @@ function Example() {
 
 ```
 ref.current++;
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 updates value.
 
@@ -3034,7 +2765,7 @@ BUT:
 
 ```
 render
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 does NOT print again.
 
@@ -3046,7 +2777,7 @@ Because component did not re-render.
 
 ```
 setState(state + 1);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 React schedules render.
 
@@ -3054,7 +2785,7 @@ Console prints:
 
 ```
 render
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 again.
 
@@ -3070,7 +2801,7 @@ Now let’s connect this to previous question.
 
 ```
 const ref = useRef();
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 This ref survives renders.
 
@@ -3082,7 +2813,7 @@ This ref survives renders.
 useEffect(() => {
   ref.current = value;
 }, [value]);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 After render:
 
@@ -3100,7 +2831,7 @@ So we can access:
 
 ```
 previous value
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 That is the entire trick behind `usePrevious`.
 
@@ -3130,7 +2861,7 @@ That is the entire trick behind `usePrevious`.
 
 ```
 inputRef.current.focus();
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3138,7 +2869,7 @@ inputRef.current.focus();
 
 ```
 timerRef.current = setTimeout(...)
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3146,7 +2877,7 @@ timerRef.current = setTimeout(...)
 
 ```
 previousValueRef.current = value;
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3248,12 +2979,12 @@ function Counter() {
   }
 
   return (
-    
+    <button onClick={handleClick}>
       Count: {count}
-    
+    </button>
   );
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3267,13 +2998,13 @@ Most beginners expect:
 
 ```
 1
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 But actual output is:
 
 ```
 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Why?
 
@@ -3289,13 +3020,13 @@ Developers think:
 
 ```
 setCount(count + 1);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 means:
 
 ```
 count = count + 1;
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 But React does NOT work like this.
 
@@ -3325,19 +3056,19 @@ React executes component:
 
 ```
 Counter()
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 At this moment:
 
 ```
 count = 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 React renders UI:
 
 ```
 Count: 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3351,7 +3082,7 @@ function handleClick() {
 
   console.log(count);
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Important:
 
@@ -3361,7 +3092,7 @@ Inside THIS render,
 
 ```
 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 because this function belongs to current render.
 
@@ -3371,13 +3102,13 @@ because this function belongs to current render.
 
 ```
 setCount(count + 1);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 becomes:
 
 ```
 setCount(1);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 React internally:
 
@@ -3396,13 +3127,13 @@ Immediately after:
 
 ```
 setCount(1);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 this line runs:
 
 ```
 console.log(count);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 But remember:
 
@@ -3413,7 +3144,7 @@ So console prints:
 
 ```
 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3427,13 +3158,13 @@ Now React executes component AGAIN:
 
 ```
 Counter()
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 This time React provides updated state:
 
 ```
 count = 1
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Now UI updates.
 
@@ -3453,19 +3184,19 @@ Render #1:
 
 ```
 count = 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Render #2:
 
 ```
 count = 1
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Render #3:
 
 ```
 count = 2
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Each render creates:
 
@@ -3495,17 +3226,17 @@ function App() {
 
   return (
     <>
-       setCount(count + 1)}>
+      <button onClick={() => setCount(count + 1)}>
         Increment
-      
+      </button>
 
-      
+      <button onClick={log}>
         Log
-      
-    
+      </button>
+    </>
   );
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3515,13 +3246,13 @@ Suppose current render has:
 
 ```
 count = 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 The `log` function closes over:
 
 ```
 count = 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 That closure is fixed for that render.
 
@@ -3548,7 +3279,7 @@ function handleClick() {
   setCount(count + 1);
   setCount(count + 1);
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3558,13 +3289,13 @@ Most people expect:
 
 ```
 3
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Actual result:
 
 ```
 1
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Why?
 
@@ -3576,7 +3307,7 @@ Current render has:
 
 ```
 count = 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 So all three lines become:
 
@@ -3584,7 +3315,7 @@ So all three lines become:
 setCount(1);
 setCount(1);
 setCount(1);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 React batches them.
 
@@ -3592,7 +3323,7 @@ Final state:
 
 ```
 1
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3602,7 +3333,7 @@ Final state:
 setCount(prev => prev + 1);
 setCount(prev => prev + 1);
 setCount(prev => prev + 1);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3616,13 +3347,13 @@ Now React processes updates sequentially:
 
 ```
 prev = 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 returns:
 
 ```
 1
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3630,13 +3361,13 @@ returns:
 
 ```
 prev = 1
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 returns:
 
 ```
 2
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3644,19 +3375,19 @@ returns:
 
 ```
 prev = 2
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 returns:
 
 ```
 3
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Final result:
 
 ```
 3
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3668,7 +3399,7 @@ Without batching:
 setCount(...)
 setName(...)
 setTheme(...)
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 would cause:
 
@@ -3718,7 +3449,7 @@ This demonstrates actual understanding.
 ```
 setCount(count + 1);
 setCount(count + 1);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Expecting incremental updates.
 
@@ -3729,7 +3460,7 @@ Expecting incremental updates.
 ```
 setCount(prev => prev + 1);
 setCount(prev => prev + 1);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3807,24 +3538,24 @@ function Counter() {
   }
 
   return (
-    
+    <button onClick={incrementTwice}>
       {count}
-    
+    </button>
   );
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 The expectation:
 
 ```
 0 → 2
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Actual result:
 
 ```
 0 → 1
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Explain why this happens and fix it.
 
@@ -3848,14 +3579,14 @@ Current render has:
 
 ```
 count = 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 So both lines become:
 
 ```
 setCount(1);
 setCount(1);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 React batches them.
 
@@ -3863,7 +3594,7 @@ Final value:
 
 ```
 1
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3872,7 +3603,7 @@ Final value:
 ```
 setCount(prev => prev + 1);
 setCount(prev => prev + 1);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Now React processes sequentially:
 
@@ -3910,17 +3641,17 @@ function App() {
 
   return (
     <>
-       setCount(count + 1)}>
+      <button onClick={() => setCount(count + 1)}>
         Increment
-      
+      </button>
 
-      
+      <button onClick={handleClick}>
         Log Later
-      
-    
+      </button>
+    </>
   );
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Suppose:
 
@@ -3936,13 +3667,13 @@ What prints?
 
 ```
 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 NOT:
 
 ```
 5
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3954,7 +3685,7 @@ When `handleClick` ran:
 
 ```
 count = 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 That closure is preserved.
 
@@ -3987,7 +3718,7 @@ useEffect(() => {
 setTimeout(() => {
   console.log(countRef.current);
 }, 3000);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 ---
 
@@ -3999,7 +3730,7 @@ Closures always access latest:
 
 ```
 countRef.current
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 instead of stale render variable.
 
@@ -4021,7 +3752,7 @@ function Search() {
     }, 1000);
   }
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 User:
 
@@ -4032,7 +3763,7 @@ API still sends:
 
 ```
 react
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Why?
 
@@ -4046,7 +3777,7 @@ At timeout creation:
 
 ```
 query = "react"
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Closure remains fixed.
 
@@ -4081,19 +3812,19 @@ function App() {
     console.log(user);
   }
 }
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Developer expects:
 
 ```
 new user
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 but gets:
 
 ```
 null
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Why?
 
@@ -4109,7 +3840,7 @@ It does NOT mutate:
 
 ```
 user
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 inside current function execution.
 
@@ -4123,7 +3854,7 @@ Use effect:
 useEffect(() => {
   console.log(user);
 }, [user]);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Now effect runs AFTER render with updated state.
 
@@ -4139,7 +3870,7 @@ Now effect runs AFTER render with updated state.
 useEffect(() => {
   setCount(count + 1);
 }, [count]);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Why does app crash?
 
@@ -4153,13 +3884,13 @@ Why does app crash?
 
 ```
 count = 0
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Effect runs:
 
 ```
 setCount(1)
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Triggers re-render.
 
@@ -4169,7 +3900,7 @@ Triggers re-render.
 
 ```
 count = 1
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Dependency changed again.
 
@@ -4177,7 +3908,7 @@ Effect runs again:
 
 ```
 setCount(2)
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Infinite cycle begins.
 
@@ -4205,7 +3936,7 @@ immediately.
 socket.on("message", (msg) => {
   setMessages([...messages, msg]);
 });
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Sometimes messages disappear.
 
@@ -4219,7 +3950,7 @@ WebSocket callback captures stale:
 
 ```
 messages
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Older callbacks use older arrays.
 
@@ -4229,7 +3960,7 @@ Older callbacks use older arrays.
 
 ```
 setMessages(prev => [...prev, msg]);
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Now React always provides latest state.
 
@@ -4256,13 +3987,13 @@ User searches:
 
 ```
 react
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 Then quickly:
 
 ```
 redux
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```
 
 But older response arrives later and overwrites UI.
 
@@ -4349,5 +4080,11 @@ Before Fiber (older React versions), React rendering worked in a very synchronou
 Suppose React starts rendering a large tree:
 
 ```
-
-```</div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+<App>
+   <Dashboard>
+      <Sidebar />
+      <Table />
+      <Charts />
+      <Filters />
+</App>
+```
