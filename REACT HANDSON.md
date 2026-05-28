@@ -1,8 +1,8 @@
 # React Hands-on Interview Question #1
 
-## Build a Debounced Search Input in React
+# Build a Debounced Search Input in React
 
-This is a **very common real-world frontend interview problem** because it tests:
+This is a very common real-world frontend interview problem because it tests:
 
 - React Hooks knowledge
 - State management
@@ -38,7 +38,7 @@ Most candidates think this is just about `setTimeout`.
 But interviewers are evaluating:
 
 1. Can you manage side effects correctly?
-2. Do you understand cleanup in`useEffect`?
+2. Do you understand cleanup in `useEffect`?
 3. Can you avoid unnecessary API calls?
 4. Do you understand stale closures?
 5. Can you separate UI state from async state?
@@ -48,7 +48,86 @@ But interviewers are evaluating:
 
 # Expected Solution
 
-<pre class="overflow-visible! px-0!" data-start="1069" data-end="2741"><div class="relative w-full mt-4 mb-1"><div class=""><div data-custom-highlighting-behavior="boundary" class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative [container-type:inline-size]"><div class="w-full overflow-x-hidden overflow-y-auto"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">import</span><span> </span><span class="ͼm">React</span><span>, { </span><span class="ͼm">useEffect</span><span>, </span><span class="ͼm">useState</span><span> } </span><span class="ͼg">from</span><span> </span><span class="ͼk">"react"</span><span>;</span><br/><br/><span class="ͼg">function</span><span> </span><span class="ͼm">SearchComponent</span><span>() {</span><br/><span>  </span><span class="ͼg">const</span><span> [</span><span class="ͼm">query</span><span>, </span><span class="ͼm">setQuery</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>(</span><span class="ͼk">""</span><span>);</span><br/><span>  </span><span class="ͼg">const</span><span> [</span><span class="ͼm">debouncedQuery</span><span>, </span><span class="ͼm">setDebouncedQuery</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>(</span><span class="ͼk">""</span><span>);</span><br/><span>  </span><span class="ͼg">const</span><span> [</span><span class="ͼm">results</span><span>, </span><span class="ͼm">setResults</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>([]);</span><br/><span>  </span><span class="ͼg">const</span><span> [</span><span class="ͼm">loading</span><span>, </span><span class="ͼm">setLoading</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>(</span><span class="ͼj">false</span><span>);</span><br/><br/><span>  </span><span class="ͼe">// Debouncing logic</span><br/><span>  </span><span class="ͼm">useEffect</span><span>(() => {</span><br/><span>    </span><span class="ͼg">const</span><span> </span><span class="ͼm">timer</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼm">setTimeout</span><span>(() => {</span><br/><span>      </span><span class="ͼm">setDebouncedQuery</span><span>(</span><span class="ͼm">query</span><span>);</span><br/><span>    }, </span><span class="ͼj">500</span><span>);</span><br/><br/><span>    </span><span class="ͼg">return</span><span> () => {</span><br/><span>      </span><span class="ͼm">clearTimeout</span><span>(</span><span class="ͼm">timer</span><span>);</span><br/><span>    };</span><br/><span>  }, [</span><span class="ͼm">query</span><span>]);</span><br/><br/><span>  </span><span class="ͼe">// API call effect</span><br/><span>  </span><span class="ͼm">useEffect</span><span>(() => {</span><br/><span>    </span><span class="ͼg">if</span><span> (</span><span class="ͼg">!</span><span class="ͼm">debouncedQuery</span><span>) {</span><br/><span>      </span><span class="ͼm">setResults</span><span>([]);</span><br/><span>      </span><span class="ͼg">return</span><span>;</span><br/><span>    }</span><br/><br/><span>    </span><span class="ͼg">const</span><span> </span><span class="ͼm">fetchResults</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼg">async</span><span> () => {</span><br/><span>      </span><span class="ͼg">try</span><span> {</span><br/><span>        </span><span class="ͼm">setLoading</span><span>(</span><span class="ͼj">true</span><span>);</span><br/><br/><span>        </span><span class="ͼe">// Mock API call</span><br/><span>        </span><span class="ͼg">const</span><span> </span><span class="ͼm">response</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼg">await</span><span> </span><span class="ͼm">fetch</span><span>(</span><br/><span>          </span><span class="ͼk">`https://dummyjson.com/products/search?q=</span><span>${</span><span class="ͼm">debouncedQuery</span><span>}</span><span class="ͼk">`</span><br/><span>        );</span><br/><br/><span>        </span><span class="ͼg">const</span><span> </span><span class="ͼm">data</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼg">await</span><span> </span><span class="ͼm">response</span><span class="ͼg">.</span><span>json();</span><br/><br/><span>        </span><span class="ͼm">setResults</span><span>(</span><span class="ͼm">data</span><span class="ͼg">.</span><span>products </span><span class="ͼg">||</span><span> []);</span><br/><span>      } </span><span class="ͼg">catch</span><span> (</span><span class="ͼm">error</span><span>) {</span><br/><span>        </span><span class="ͼm">console</span><span class="ͼg">.</span><span>error(</span><span class="ͼk">"API Error:"</span><span>, </span><span class="ͼm">error</span><span>);</span><br/><span>      } </span><span class="ͼg">finally</span><span> {</span><br/><span>        </span><span class="ͼm">setLoading</span><span>(</span><span class="ͼj">false</span><span>);</span><br/><span>      }</span><br/><span>    };</span><br/><br/><span>    </span><span class="ͼm">fetchResults</span><span>();</span><br/><span>  }, [</span><span class="ͼm">debouncedQuery</span><span>]);</span><br/><br/><span>  </span><span class="ͼg">return</span><span> (</span><br/><span>    </span><span class="ͼo"><div</span><span> </span><span class="ͼn">style</span><span class="ͼg">=</span><span>{{ padding: </span><span class="ͼk">"20px"</span><span> }}</span><span class="ͼo">></span><br/><span>      </span><span class="ͼo"><h2></span><span>Debounced Search</span><span class="ͼo"></h2></span><br/><br/><span>      </span><span class="ͼo"><input</span><br/><span>        </span><span class="ͼn">type</span><span class="ͼg">=</span><span class="ͼk">"text"</span><br/><span>        </span><span class="ͼn">placeholder</span><span class="ͼg">=</span><span class="ͼk">"Search products..."</span><br/><span>        </span><span class="ͼn">value</span><span class="ͼg">=</span><span>{</span><span class="ͼm">query</span><span>}</span><br/><span>        </span><span class="ͼn">onChange</span><span class="ͼg">=</span><span>{(</span><span class="ͼm">e</span><span>) => </span><span class="ͼm">setQuery</span><span>(</span><span class="ͼm">e</span><span class="ͼg">.</span><span>target</span><span class="ͼg">.</span><span>value)}</span><br/><span>        </span><span class="ͼn">style</span><span class="ͼg">=</span><span>{{</span><br/><span>          padding: </span><span class="ͼk">"10px"</span><span>,</span><br/><span>          width: </span><span class="ͼk">"300px"</span><span>,</span><br/><span>          marginBottom: </span><span class="ͼk">"20px"</span><br/><span>        }}</span><br/><span>      </span><span class="ͼo">/></span><br/><br/><span>      {</span><span class="ͼm">loading</span><span> </span><span class="ͼg">&&</span><span> </span><span class="ͼo"><p></span><span>Loading...</span><span class="ͼo"></p></span><span>}</span><br/><br/><span>      {</span><span class="ͼg">!</span><span class="ͼm">loading</span><span> </span><span class="ͼg">&&</span><span> (</span><br/><span>        </span><span class="ͼo"><ul></span><br/><span>          {</span><span class="ͼm">results</span><span class="ͼg">.</span><span>map((</span><span class="ͼm">item</span><span>) => (</span><br/><span>            </span><span class="ͼo"><li</span><span> </span><span class="ͼn">key</span><span class="ͼg">=</span><span>{</span><span class="ͼm">item</span><span class="ͼg">.</span><span>id}</span><span class="ͼo">></span><span>{</span><span class="ͼm">item</span><span class="ͼg">.</span><span>title}</span><span class="ͼo"></li></span><br/><span>          ))}</span><br/><span>        </span><span class="ͼo"></ul></span><br/><span>      )}</span><br/><span>    </span><span class="ͼo"></div></span><br/><span>  );</span><br/><span>}</span><br/><br/><span class="ͼg">export</span><span> </span><span class="ͼg">default</span><span> </span><span class="ͼm">SearchComponent</span><span>;</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+import React, { useEffect, useState } from "react";
+
+function SearchComponent() {
+  const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  // Debouncing logic
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(query);
+    }, 500);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [query]);
+
+  // API call effect
+  useEffect(() => {
+    if (!debouncedQuery) {
+      setResults([]);
+      return;
+    }
+
+    const fetchResults = async () => {
+      try {
+        setLoading(true);
+
+        // Mock API call
+        const response = await fetch(
+          `https://dummyjson.com/products/search?q=${debouncedQuery}`,
+        );
+
+        const data = await response.json();
+
+        setResults(data.products || []);
+      } catch (error) {
+        console.error("API Error:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchResults();
+  }, [debouncedQuery]);
+
+  return (
+    <div style={{ padding: "20px" }}>
+      <h2>Debounced Search</h2>
+
+      <input
+        type="text"
+        placeholder="Search products..."
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        style={{
+          padding: "10px",
+          width: "300px",
+          marginBottom: "20px",
+        }}
+      />
+
+      {loading && <p>Loading...</p>}
+
+      {!loading && (
+        <ul>
+          {results.map((item) => (
+            <li key={item.id}>{item.title}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export default SearchComponent;
+```
 
 ---
 
@@ -60,11 +139,19 @@ But interviewers are evaluating:
 
 Without debouncing:
 
-<pre class="overflow-visible! px-0!" data-start="2842" data-end="2866"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>Typing: react</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```txt
+Typing: react
+```
 
 Triggers:
 
-<pre class="overflow-visible! px-0!" data-start="2879" data-end="2969"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>r -> API call</span><br/><span>re -> API call</span><br/><span>rea -> API call</span><br/><span>reac -> API call</span><br/><span>react -> API call</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```txt
+r -> API call
+re -> API call
+rea -> API call
+reac -> API call
+react -> API call
+```
 
 This causes:
 
@@ -81,7 +168,9 @@ Debouncing means:
 
 # Step 2 — Understanding the State Design
 
-<pre class="overflow-visible! px-0!" data-start="3213" data-end="3263"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> [</span><span class="ͼm">query</span><span>, </span><span class="ͼm">setQuery</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>(</span><span class="ͼk">""</span><span>);</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const [query, setQuery] = useState("");
+```
 
 This stores:
 
@@ -90,7 +179,9 @@ This stores:
 
 ---
 
-<pre class="overflow-visible! px-0!" data-start="3339" data-end="3407"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> [</span><span class="ͼm">debouncedQuery</span><span>, </span><span class="ͼm">setDebouncedQuery</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>(</span><span class="ͼk">""</span><span>);</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const [debouncedQuery, setDebouncedQuery] = useState("");
+```
 
 This stores:
 
@@ -108,7 +199,17 @@ Senior-level interviewers expect you to separate:
 
 # Step 3 — Understanding the Debouncing Effect
 
-<pre class="overflow-visible! px-0!" data-start="3654" data-end="3819"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼm">useEffect</span><span>(() => {</span><br/><span>  </span><span class="ͼg">const</span><span> </span><span class="ͼm">timer</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼm">setTimeout</span><span>(() => {</span><br/><span>    </span><span class="ͼm">setDebouncedQuery</span><span>(</span><span class="ͼm">query</span><span>);</span><br/><span>  }, </span><span class="ͼj">500</span><span>);</span><br/><br/><span>  </span><span class="ͼg">return</span><span> () => {</span><br/><span>    </span><span class="ͼm">clearTimeout</span><span>(</span><span class="ͼm">timer</span><span>);</span><br/><span>  };</span><br/><span>}, [</span><span class="ͼm">query</span><span>]);</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+useEffect(() => {
+  const timer = setTimeout(() => {
+    setDebouncedQuery(query);
+  }, 500);
+
+  return () => {
+    clearTimeout(timer);
+  };
+}, [query]);
+```
 
 This is the heart of the problem.
 
@@ -118,7 +219,11 @@ This is the heart of the problem.
 
 Suppose user types:
 
-<pre class="overflow-visible! px-0!" data-start="3910" data-end="3929"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>r</span><br/><span>re</span><br/><span>rea</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```txt
+r
+re
+rea
+```
 
 Every time `query` changes:
 
@@ -132,7 +237,9 @@ Every time `query` changes:
 
 Without:
 
-<pre class="overflow-visible! px-0!" data-start="4074" data-end="4105"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼm">clearTimeout</span><span>(</span><span class="ͼm">timer</span><span>);</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+clearTimeout(timer);
+```
 
 All timers execute.
 
@@ -151,7 +258,11 @@ This tests understanding of:
 
 # Step 4 — Why Separate API Effect
 
-<pre class="overflow-visible! px-0!" data-start="4333" data-end="4402"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼm">useEffect</span><span>(() => {</span><br/><span>   </span><span class="ͼm">fetchResults</span><span>();</span><br/><span>}, [</span><span class="ͼm">debouncedQuery</span><span>]);</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+useEffect(() => {
+  fetchResults();
+}, [debouncedQuery]);
+```
 
 This is architecturally cleaner than combining everything into one effect.
 
@@ -168,7 +279,12 @@ This is a strong senior-level practice.
 
 # Step 5 — Handling Empty Queries
 
-<pre class="overflow-visible! px-0!" data-start="4666" data-end="4729"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">if</span><span> (</span><span class="ͼg">!</span><span class="ͼm">debouncedQuery</span><span>) {</span><br/><span>  </span><span class="ͼm">setResults</span><span>([]);</span><br/><span>  </span><span class="ͼg">return</span><span>;</span><br/><span>}</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+if (!debouncedQuery) {
+  setResults([]);
+  return;
+}
+```
 
 Important optimization.
 
@@ -183,11 +299,17 @@ Interviewers love these practical optimizations.
 
 # Step 6 — Loading State Management
 
-<pre class="overflow-visible! px-0!" data-start="4917" data-end="4945"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼm">setLoading</span><span>(</span><span class="ͼj">true</span><span>);</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+setLoading(true);
+```
 
 and
 
-<pre class="overflow-visible! px-0!" data-start="4952" data-end="4995"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">finally</span><span> {</span><br/><span>  </span><span class="ͼm">setLoading</span><span>(</span><span class="ͼj">false</span><span>);</span><br/><span>}</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+finally {
+  setLoading(false);
+}
+```
 
 This ensures:
 
@@ -202,11 +324,15 @@ A lot of candidates forget failure cases.
 
 Without `finally`:
 
-<pre class="overflow-visible! px-0!" data-start="5158" data-end="5192"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">catch</span><span>(</span><span class="ͼm">error</span><span>) {</span><br/><span>   ...</span><br/><span>}</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+catch(error) {
+   ...
+}
+```
 
 If error occurs:
 
-- loading remains`true`
+- loading remains `true`
 - UI gets stuck
 
 Senior engineers are expected to think about resilience.
@@ -223,7 +349,14 @@ You can.
 
 Example:
 
-<pre class="overflow-visible! px-0!" data-start="5427" data-end="5542"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> </span><span class="ͼm">debouncedSearch</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼm">useCallback</span><span>(</span><br/><span>  </span><span class="ͼm">debounce</span><span>((</span><span class="ͼm">value</span><span>) => {</span><br/><span>    </span><span class="ͼm">fetchResults</span><span>(</span><span class="ͼm">value</span><span>);</span><br/><span>  }, </span><span class="ͼj">500</span><span>),</span><br/><span>  []</span><br/><span>);</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const debouncedSearch = useCallback(
+  debounce((value) => {
+    fetchResults(value);
+  }, 500),
+  [],
+);
+```
 
 But interviewers usually first want:
 
@@ -238,11 +371,15 @@ Then you can discuss library-based optimization.
 
 Suppose async request for:
 
-<pre class="overflow-visible! px-0!" data-start="5767" data-end="5781"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>rea</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```txt
+rea
+```
 
 returns AFTER:
 
-<pre class="overflow-visible! px-0!" data-start="5799" data-end="5815"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>react</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```txt
+react
+```
 
 Then older results overwrite newer results.
 
@@ -260,7 +397,17 @@ Use:
 
 Example:
 
-<pre class="overflow-visible! px-0!" data-start="6013" data-end="6152"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> </span><span class="ͼm">controller</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼg">new</span><span> </span><span class="ͼm">AbortController</span><span>();</span><br/><br/><span class="ͼm">fetch</span><span>(</span><span class="ͼm">url</span><span>, {</span><br/><span>  signal: </span><span class="ͼm">controller</span><span class="ͼg">.</span><span>signal</span><br/><span>});</span><br/><br/><span class="ͼg">return</span><span> () => {</span><br/><span>  </span><span class="ͼm">controller</span><span class="ͼg">.</span><span>abort();</span><br/><span>};</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const controller = new AbortController();
+
+fetch(url, {
+  signal: controller.signal,
+});
+
+return () => {
+  controller.abort();
+};
+```
 
 This is a strong architect-level discussion point.
 
@@ -272,11 +419,27 @@ Create custom hook.
 
 Example:
 
-<pre class="overflow-visible! px-0!" data-start="6281" data-end="6585"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">function</span><span> </span><span class="ͼm">useDebounce</span><span>(</span><span class="ͼm">value</span><span>, </span><span class="ͼm">delay</span><span>) {</span><br/><span>  </span><span class="ͼg">const</span><span> [</span><span class="ͼm">debouncedValue</span><span>, </span><span class="ͼm">setDebouncedValue</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>(</span><span class="ͼm">value</span><span>);</span><br/><br/><span>  </span><span class="ͼm">useEffect</span><span>(() => {</span><br/><span>    </span><span class="ͼg">const</span><span> </span><span class="ͼm">timer</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼm">setTimeout</span><span>(() => {</span><br/><span>      </span><span class="ͼm">setDebouncedValue</span><span>(</span><span class="ͼm">value</span><span>);</span><br/><span>    }, </span><span class="ͼm">delay</span><span>);</span><br/><br/><span>    </span><span class="ͼg">return</span><span> () => </span><span class="ͼm">clearTimeout</span><span>(</span><span class="ͼm">timer</span><span>);</span><br/><span>  }, [</span><span class="ͼm">value</span><span>, </span><span class="ͼm">delay</span><span>]);</span><br/><br/><span>  </span><span class="ͼg">return</span><span> </span><span class="ͼm">debouncedValue</span><span>;</span><br/><span>}</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+function useDebounce(value, delay) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+
+  return debouncedValue;
+}
+```
 
 Usage:
 
-<pre class="overflow-visible! px-0!" data-start="6595" data-end="6653"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> </span><span class="ͼm">debouncedQuery</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼm">useDebounce</span><span>(</span><span class="ͼm">query</span><span>, </span><span class="ͼj">500</span><span>);</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const debouncedQuery = useDebounce(query, 500);
+```
 
 This demonstrates:
 
@@ -315,7 +478,7 @@ Strong candidates:
 
 Weak candidates:
 
-- Only write`setTimeout`
+- Only write `setTimeout`
 - Don’t explain effect cleanup
 - Ignore race conditions
 - Ignore architecture concerns
@@ -324,7 +487,7 @@ Weak candidates:
 
 # Build an Infinite Scroll List in React
 
-This is an extremely common **product-company frontend interview problem** .
+This is an extremely common product-company frontend interview problem.
 
 Companies ask this because it evaluates:
 
@@ -377,7 +540,93 @@ Interviewers want to evaluate whether you understand:
 
 # Expected Solution
 
-<pre class="overflow-visible! px-0!" data-start="1123" data-end="3119"><div class="relative w-full mt-4 mb-1"><div class=""><div data-custom-highlighting-behavior="boundary" class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative [container-type:inline-size]"><div class="w-full overflow-x-hidden overflow-y-auto"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">import</span><span> </span><span class="ͼm">React</span><span>, { </span><span class="ͼm">useEffect</span><span>, </span><span class="ͼm">useState</span><span>, </span><span class="ͼm">useCallback</span><span> } </span><span class="ͼg">from</span><span> </span><span class="ͼk">"react"</span><span>;</span><br/><br/><span class="ͼg">const</span><span> </span><span class="ͼm">LIMIT</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼj">10</span><span>;</span><br/><br/><span class="ͼg">function</span><span> </span><span class="ͼm">InfiniteScroll</span><span>() {</span><br/><span>  </span><span class="ͼg">const</span><span> [</span><span class="ͼm">items</span><span>, </span><span class="ͼm">setItems</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>([]);</span><br/><span>  </span><span class="ͼg">const</span><span> [</span><span class="ͼm">page</span><span>, </span><span class="ͼm">setPage</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>(</span><span class="ͼj">0</span><span>);</span><br/><span>  </span><span class="ͼg">const</span><span> [</span><span class="ͼm">loading</span><span>, </span><span class="ͼm">setLoading</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>(</span><span class="ͼj">false</span><span>);</span><br/><span>  </span><span class="ͼg">const</span><span> [</span><span class="ͼm">hasMore</span><span>, </span><span class="ͼm">setHasMore</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>(</span><span class="ͼj">true</span><span>);</span><br/><br/><span>  </span><span class="ͼg">const</span><span> </span><span class="ͼm">fetchData</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼm">useCallback</span><span>(</span><span class="ͼg">async</span><span> () => {</span><br/><span>    </span><span class="ͼg">if</span><span> (</span><span class="ͼm">loading</span><span> </span><span class="ͼg">||</span><span> </span><span class="ͼg">!</span><span class="ͼm">hasMore</span><span>) </span><span class="ͼg">return</span><span>;</span><br/><br/><span>    </span><span class="ͼg">try</span><span> {</span><br/><span>      </span><span class="ͼm">setLoading</span><span>(</span><span class="ͼj">true</span><span>);</span><br/><br/><span>      </span><span class="ͼg">const</span><span> </span><span class="ͼm">response</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼg">await</span><span> </span><span class="ͼm">fetch</span><span>(</span><br/><span>        </span><span class="ͼk">`https://dummyjson.com/products?limit=</span><span>${</span><span class="ͼm">LIMIT</span><span>}</span><span class="ͼk">&skip=</span><span>${</span><br/><span>          </span><span class="ͼm">page</span><span> </span><span class="ͼg">*</span><span> </span><span class="ͼm">LIMIT</span><br/><span>        }</span><span class="ͼk">`</span><br/><span>      );</span><br/><br/><span>      </span><span class="ͼg">const</span><span> </span><span class="ͼm">data</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼg">await</span><span> </span><span class="ͼm">response</span><span class="ͼg">.</span><span>json();</span><br/><br/><span>      </span><span class="ͼg">if</span><span> (</span><span class="ͼm">data</span><span class="ͼg">.</span><span>products</span><span class="ͼg">.</span><span>length </span><span class="ͼg">===</span><span> </span><span class="ͼj">0</span><span>) {</span><br/><span>        </span><span class="ͼm">setHasMore</span><span>(</span><span class="ͼj">false</span><span>);</span><br/><span>        </span><span class="ͼg">return</span><span>;</span><br/><span>      }</span><br/><br/><span>      </span><span class="ͼm">setItems</span><span>((</span><span class="ͼm">prev</span><span>) => [...</span><span class="ͼm">prev</span><span>, ...</span><span class="ͼm">data</span><span class="ͼg">.</span><span>products]);</span><br/><br/><span>      </span><span class="ͼm">setPage</span><span>((</span><span class="ͼm">prev</span><span>) => </span><span class="ͼm">prev</span><span> </span><span class="ͼg">+</span><span> </span><span class="ͼj">1</span><span>);</span><br/><span>    } </span><span class="ͼg">catch</span><span> (</span><span class="ͼm">error</span><span>) {</span><br/><span>      </span><span class="ͼm">console</span><span class="ͼg">.</span><span>error(</span><span class="ͼk">"Error fetching data:"</span><span>, </span><span class="ͼm">error</span><span>);</span><br/><span>    } </span><span class="ͼg">finally</span><span> {</span><br/><span>      </span><span class="ͼm">setLoading</span><span>(</span><span class="ͼj">false</span><span>);</span><br/><span>    }</span><br/><span>  }, [</span><span class="ͼm">page</span><span>, </span><span class="ͼm">loading</span><span>, </span><span class="ͼm">hasMore</span><span>]);</span><br/><br/><span>  </span><span class="ͼm">useEffect</span><span>(() => {</span><br/><span>    </span><span class="ͼm">fetchData</span><span>();</span><br/><span>  }, []);</span><br/><br/><span>  </span><span class="ͼm">useEffect</span><span>(() => {</span><br/><span>    </span><span class="ͼg">const</span><span> </span><span class="ͼm">handleScroll</span><span> </span><span class="ͼg">=</span><span> () => {</span><br/><span>      </span><span class="ͼg">const</span><span> </span><span class="ͼm">scrollTop</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼm">window</span><span class="ͼg">.</span><span>scrollY;</span><br/><span>      </span><span class="ͼg">const</span><span> </span><span class="ͼm">windowHeight</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼm">window</span><span class="ͼg">.</span><span>innerHeight;</span><br/><span>      </span><span class="ͼg">const</span><span> </span><span class="ͼm">fullHeight</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼm">document</span><span class="ͼg">.</span><span>documentElement</span><span class="ͼg">.</span><span>scrollHeight;</span><br/><br/><span>      </span><span class="ͼe">// Trigger when user reaches near bottom</span><br/><span>      </span><span class="ͼg">if</span><span> (</span><span class="ͼm">scrollTop</span><span> </span><span class="ͼg">+</span><span> </span><span class="ͼm">windowHeight</span><span> </span><span class="ͼg">>=</span><span> </span><span class="ͼm">fullHeight</span><span> </span><span class="ͼg">-</span><span> </span><span class="ͼj">200</span><span>) {</span><br/><span>        </span><span class="ͼm">fetchData</span><span>();</span><br/><span>      }</span><br/><span>    };</span><br/><br/><span>    </span><span class="ͼm">window</span><span class="ͼg">.</span><span>addEventListener(</span><span class="ͼk">"scroll"</span><span>, </span><span class="ͼm">handleScroll</span><span>);</span><br/><br/><span>    </span><span class="ͼg">return</span><span> () => {</span><br/><span>      </span><span class="ͼm">window</span><span class="ͼg">.</span><span>removeEventListener(</span><span class="ͼk">"scroll"</span><span>, </span><span class="ͼm">handleScroll</span><span>);</span><br/><span>    };</span><br/><span>  }, [</span><span class="ͼm">fetchData</span><span>]);</span><br/><br/><span>  </span><span class="ͼg">return</span><span> (</span><br/><span>    </span><span class="ͼo"><div</span><span> </span><span class="ͼn">style</span><span class="ͼg">=</span><span>{{ padding: </span><span class="ͼk">"20px"</span><span> }}</span><span class="ͼo">></span><br/><span>      </span><span class="ͼo"><h2></span><span>Infinite Scroll</span><span class="ͼo"></h2></span><br/><br/><span>      {</span><span class="ͼm">items</span><span class="ͼg">.</span><span>map((</span><span class="ͼm">item</span><span>) => (</span><br/><span>        </span><span class="ͼo"><div</span><br/><span>          </span><span class="ͼn">key</span><span class="ͼg">=</span><span>{</span><span class="ͼm">item</span><span class="ͼg">.</span><span>id}</span><br/><span>          </span><span class="ͼn">style</span><span class="ͼg">=</span><span>{{</span><br/><span>            padding: </span><span class="ͼk">"15px"</span><span>,</span><br/><span>            border: </span><span class="ͼk">"1px solid #ccc"</span><span>,</span><br/><span>            marginBottom: </span><span class="ͼk">"10px"</span><br/><span>          }}</span><br/><span>        </span><span class="ͼo">></span><br/><span>          {</span><span class="ͼm">item</span><span class="ͼg">.</span><span>title}</span><br/><span>        </span><span class="ͼo"></div></span><br/><span>      ))}</span><br/><br/><span>      {</span><span class="ͼm">loading</span><span> </span><span class="ͼg">&&</span><span> </span><span class="ͼo"><p></span><span>Loading more items...</span><span class="ͼo"></p></span><span>}</span><br/><br/><span>      {</span><span class="ͼg">!</span><span class="ͼm">hasMore</span><span> </span><span class="ͼg">&&</span><span> </span><span class="ͼo"><p></span><span>No more items to load.</span><span class="ͼo"></p></span><span>}</span><br/><span>    </span><span class="ͼo"></div></span><br/><span>  );</span><br/><span>}</span><br/><br/><span class="ͼg">export</span><span> </span><span class="ͼg">default</span><span> </span><span class="ͼm">InfiniteScroll</span><span>;</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+import React, { useEffect, useState, useCallback } from "react";
+
+const LIMIT = 10;
+
+function InfiniteScroll() {
+  const [items, setItems] = useState([]);
+  const [page, setPage] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+
+  const fetchData = useCallback(async () => {
+    if (loading || !hasMore) return;
+
+    try {
+      setLoading(true);
+
+      const response = await fetch(
+        `https://dummyjson.com/products?limit=${LIMIT}&skip=${page * LIMIT}`,
+      );
+
+      const data = await response.json();
+
+      if (data.products.length === 0) {
+        setHasMore(false);
+        return;
+      }
+
+      setItems((prev) => [...prev, ...data.products]);
+
+      setPage((prev) => prev + 1);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, [page, loading, hasMore]);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.scrollY;
+      const windowHeight = window.innerHeight;
+      const fullHeight = document.documentElement.scrollHeight;
+
+      // Trigger when user reaches near bottom
+      if (scrollTop + windowHeight >= fullHeight - 200) {
+        fetchData();
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [fetchData]);
+
+  return (
+    <div style={{ padding: "20px" }}>
+      <h2>Infinite Scroll</h2>
+
+      {items.map((item) => (
+        <div
+          key={item.id}
+          style={{
+            padding: "15px",
+            border: "1px solid #ccc",
+            marginBottom: "10px",
+          }}
+        >
+          {item.title}
+        </div>
+      ))}
+
+      {loading && <p>Loading more items...</p>}
+
+      {!hasMore && <p>No more items to load.</p>}
+    </div>
+  );
+}
+
+export default InfiniteScroll;
+```
 
 ---
 
@@ -389,7 +638,9 @@ Interviewers want to evaluate whether you understand:
 
 Infinite scroll is basically:
 
-<pre class="overflow-visible! px-0!" data-start="3243" data-end="3320"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>Scroll → detect bottom → fetch next page → append data</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```txt
+Scroll → detect bottom → fetch next page → append data
+```
 
 But the challenge is handling:
 
@@ -407,7 +658,9 @@ But the challenge is handling:
 
 ## Items State
 
-<pre class="overflow-visible! px-0!" data-start="3494" data-end="3556"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> [</span><span class="ͼm">items</span><span>, </span><span class="ͼm">setItems</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>([]);</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const [items, setItems] = useState([]);
+```
 
 Stores:
 
@@ -419,7 +672,9 @@ We APPEND data instead of replacing it.
 
 ## Page State
 
-<pre class="overflow-visible! px-0!" data-start="3657" data-end="3716"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> [</span><span class="ͼm">page</span><span>, </span><span class="ͼm">setPage</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>(</span><span class="ͼj">0</span><span>);</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const [page, setPage] = useState(0);
+```
 
 Tracks:
 
@@ -429,7 +684,9 @@ Tracks:
 
 ## Loading State
 
-<pre class="overflow-visible! px-0!" data-start="3778" data-end="3847"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> [</span><span class="ͼm">loading</span><span>, </span><span class="ͼm">setLoading</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>(</span><span class="ͼj">false</span><span>);</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const [loading, setLoading] = useState(false);
+```
 
 Critical for:
 
@@ -440,7 +697,9 @@ Critical for:
 
 ## hasMore State
 
-<pre class="overflow-visible! px-0!" data-start="3936" data-end="4004"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> [</span><span class="ͼm">hasMore</span><span>, </span><span class="ͼm">setHasMore</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>(</span><span class="ͼj">true</span><span>);</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const [hasMore, setHasMore] = useState(true);
+```
 
 Prevents:
 
@@ -456,7 +715,9 @@ This is a very important production optimization.
 
 ## API Request
 
-<pre class="overflow-visible! px-0!" data-start="4177" data-end="4219"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼm">skip</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼm">page</span><span> </span><span class="ͼg">*</span><span> </span><span class="ͼm">LIMIT</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+skip = page * LIMIT;
+```
 
 Example:
 
@@ -472,7 +733,9 @@ This implements offset-based pagination.
 
 # Step 4 — Why Functional State Updates Matter
 
-<pre class="overflow-visible! px-0!" data-start="4385" data-end="4456"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼm">setItems</span><span>((</span><span class="ͼm">prev</span><span>) => [...</span><span class="ͼm">prev</span><span>, ...</span><span class="ͼm">data</span><span class="ͼg">.</span><span>products]);</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+setItems((prev) => [...prev, ...data.products]);
+```
 
 This is VERY important.
 
@@ -482,7 +745,9 @@ Because state updates are async.
 
 Using:
 
-<pre class="overflow-visible! px-0!" data-start="4531" data-end="4593"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼm">setItems</span><span>([...</span><span class="ͼm">items</span><span>, ...</span><span class="ͼm">data</span><span class="ͼg">.</span><span>products]);</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+setItems([...items, ...data.products]);
+```
 
 can cause stale state bugs.
 
@@ -511,19 +776,25 @@ This is a major senior-level discussion point.
 
 # Step 5 — Understanding Scroll Detection
 
-<pre class="overflow-visible! px-0!" data-start="4933" data-end="4989"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> </span><span class="ͼm">scrollTop</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼm">window</span><span class="ͼg">.</span><span>scrollY;</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const scrollTop = window.scrollY;
+```
 
 Current scroll position.
 
 ---
 
-<pre class="overflow-visible! px-0!" data-start="5022" data-end="5085"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> </span><span class="ͼm">windowHeight</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼm">window</span><span class="ͼg">.</span><span>innerHeight;</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const windowHeight = window.innerHeight;
+```
 
 Visible viewport height.
 
 ---
 
-<pre class="overflow-visible! px-0!" data-start="5118" data-end="5198"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> </span><span class="ͼm">fullHeight</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼm">document</span><span class="ͼg">.</span><span>documentElement</span><span class="ͼg">.</span><span>scrollHeight;</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const fullHeight = document.documentElement.scrollHeight;
+```
 
 Entire document height.
 
@@ -531,11 +802,15 @@ Entire document height.
 
 # Detection Logic
 
-<pre class="overflow-visible! px-0!" data-start="5249" data-end="5321"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">if</span><span> (</span><span class="ͼm">scrollTop</span><span> </span><span class="ͼg">+</span><span> </span><span class="ͼm">windowHeight</span><span> </span><span class="ͼg">>=</span><span> </span><span class="ͼm">fullHeight</span><span> </span><span class="ͼg">-</span><span> </span><span class="ͼj">200</span><span>)</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+if (scrollTop + windowHeight >= fullHeight - 200)
+```
 
 Meaning:
 
-<pre class="overflow-visible! px-0!" data-start="5333" data-end="5386"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>User is within 200px of bottom</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```txt
+User is within 200px of bottom
+```
 
 We use buffer because:
 
@@ -548,7 +823,9 @@ This improves UX.
 
 # Step 6 — Why Cleanup Matters
 
-<pre class="overflow-visible! px-0!" data-start="5519" data-end="5593"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼm">window</span><span class="ͼg">.</span><span>removeEventListener(</span><span class="ͼk">"scroll"</span><span>, </span><span class="ͼm">handleScroll</span><span>);</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+window.removeEventListener("scroll", handleScroll);
+```
 
 Without cleanup:
 
@@ -562,7 +839,9 @@ Senior engineers MUST think about cleanup.
 
 # Step 7 — Why `useCallback` Matters
 
-<pre class="overflow-visible! px-0!" data-start="5778" data-end="5844"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> </span><span class="ͼm">fetchData</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼm">useCallback</span><span>(</span><span class="ͼg">async</span><span> () => {</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const fetchData = useCallback(async () => {
+```
 
 Without `useCallback`:
 
@@ -581,7 +860,9 @@ This causes:
 
 Critical logic:
 
-<pre class="overflow-visible! px-0!" data-start="6102" data-end="6157"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">if</span><span> (</span><span class="ͼm">loading</span><span> </span><span class="ͼg">||</span><span> </span><span class="ͼg">!</span><span class="ͼm">hasMore</span><span>) </span><span class="ͼg">return</span><span>;</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+if (loading || !hasMore) return;
+```
 
 Without this:
 
@@ -616,7 +897,9 @@ Use:
 
 Example:
 
-<pre class="overflow-visible! px-0!" data-start="6571" data-end="6646"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> </span><span class="ͼm">throttledScroll</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼm">throttle</span><span>(</span><span class="ͼm">handleScroll</span><span>, </span><span class="ͼj">200</span><span>);</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const throttledScroll = throttle(handleScroll, 200);
+```
 
 ---
 
@@ -664,7 +947,13 @@ Use:
 
 Strong candidates discuss separating:
 
-<pre class="overflow-visible! px-0!" data-start="7187" data-end="7244"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>UI layer</span><br/><span>↓</span><br/><span>custom hook</span><br/><span>↓</span><br/><span>API layer</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```txt
+UI layer
+↓
+custom hook
+↓
+API layer
+```
 
 ---
 
@@ -674,7 +963,9 @@ Strong candidates discuss separating:
 
 ## Custom Hook
 
-<pre class="overflow-visible! px-0!" data-start="7296" data-end="7338"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼm">useInfiniteScroll</span><span>()</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+useInfiniteScroll();
+```
 
 Handles:
 
@@ -706,7 +997,9 @@ Excellent discussion point.
 
 Instead of scroll listeners:
 
-<pre class="overflow-visible! px-0!" data-start="7645" data-end="7701"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>observe a bottom sentinel element</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```txt
+observe a bottom sentinel element
+```
 
 Advantages:
 
@@ -720,7 +1013,9 @@ Modern preferred solution.
 
 # Example
 
-<pre class="overflow-visible! px-0!" data-start="7825" data-end="7894"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> </span><span class="ͼm">observer</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼg">new</span><span> </span><span class="ͼm">IntersectionObserver</span><span>(...)</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const observer = new IntersectionObserver(...)
+```
 
 Senior candidates should mention this.
 
@@ -811,7 +1106,7 @@ Weak candidates:
 
 # Build a Dynamic Form Builder in React
 
-This is a very strong **Senior Frontend / Technical Lead** interview question because it tests:
+This is a very strong Senior Frontend / Technical Lead interview question because it tests:
 
 - Dynamic rendering
 - Component architecture
@@ -851,13 +1146,136 @@ Create a dynamic form renderer where:
 
 # Example Input Configuration
 
-<pre class="overflow-visible! px-0!" data-start="851" data-end="1140"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>[</span><br/><span>  {</span><br/><span>    "id": </span><span class="ͼk">"name"</span><span>,</span><br/><span>    "label": </span><span class="ͼk">"Name"</span><span>,</span><br/><span>    "type": </span><span class="ͼk">"text"</span><br/><span>  },</span><br/><span>  {</span><br/><span>    "id": </span><span class="ͼk">"country"</span><span>,</span><br/><span>    "label": </span><span class="ͼk">"Country"</span><span>,</span><br/><span>    "type": </span><span class="ͼk">"select"</span><span>,</span><br/><span>    "options": [</span><span class="ͼk">"India"</span><span>, </span><span class="ͼk">"USA"</span><span>, </span><span class="ͼk">"Canada"</span><span>]</span><br/><span>  },</span><br/><span>  {</span><br/><span>    "id": </span><span class="ͼk">"isAdmin"</span><span>,</span><br/><span>    "label": </span><span class="ͼk">"Is Admin"</span><span>,</span><br/><span>    "type": </span><span class="ͼk">"checkbox"</span><br/><span>  }</span><br/><span>]</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```json
+[
+  {
+    "id": "name",
+    "label": "Name",
+    "type": "text"
+  },
+  {
+    "id": "country",
+    "label": "Country",
+    "type": "select",
+    "options": ["India", "USA", "Canada"]
+  },
+  {
+    "id": "isAdmin",
+    "label": "Is Admin",
+    "type": "checkbox"
+  }
+]
+```
 
 ---
 
 # Expected Solution
 
-<pre class="overflow-visible! px-0!" data-start="1168" data-end="3455"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative" data-custom-highlighting-behavior="boundary"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative [container-type:inline-size]"><div class="w-full overflow-x-hidden overflow-y-auto"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">import</span><span> </span><span class="ͼm">React</span><span>, { </span><span class="ͼm">useState</span><span> } </span><span class="ͼg">from</span><span> </span><span class="ͼk">"react"</span><span>;</span><br/><br/><span class="ͼg">const</span><span> </span><span class="ͼm">formConfig</span><span> </span><span class="ͼg">=</span><span> [</span><br/><span>  {</span><br/><span>    id: </span><span class="ͼk">"name"</span><span>,</span><br/><span>    label: </span><span class="ͼk">"Name"</span><span>,</span><br/><span>    type: </span><span class="ͼk">"text"</span><br/><span>  },</span><br/><span>  {</span><br/><span>    id: </span><span class="ͼk">"country"</span><span>,</span><br/><span>    label: </span><span class="ͼk">"Country"</span><span>,</span><br/><span>    type: </span><span class="ͼk">"select"</span><span>,</span><br/><span>    options: [</span><span class="ͼk">"India"</span><span>, </span><span class="ͼk">"USA"</span><span>, </span><span class="ͼk">"Canada"</span><span>]</span><br/><span>  },</span><br/><span>  {</span><br/><span>    id: </span><span class="ͼk">"isAdmin"</span><span>,</span><br/><span>    label: </span><span class="ͼk">"Is Admin"</span><span>,</span><br/><span>    type: </span><span class="ͼk">"checkbox"</span><br/><span>  }</span><br/><span>];</span><br/><br/><span class="ͼg">function</span><span> </span><span class="ͼm">DynamicForm</span><span>() {</span><br/><span>  </span><span class="ͼg">const</span><span> [</span><span class="ͼm">formData</span><span>, </span><span class="ͼm">setFormData</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>({});</span><br/><br/><span>  </span><span class="ͼg">const</span><span> </span><span class="ͼm">handleChange</span><span> </span><span class="ͼg">=</span><span> (</span><span class="ͼm">id</span><span>, </span><span class="ͼm">value</span><span>) => {</span><br/><span>    </span><span class="ͼm">setFormData</span><span>((</span><span class="ͼm">prev</span><span>) => ({</span><br/><span>      ...</span><span class="ͼm">prev</span><span>,</span><br/><span>      [</span><span class="ͼm">id</span><span>]: </span><span class="ͼm">value</span><br/><span>    }));</span><br/><span>  };</span><br/><br/><span>  </span><span class="ͼg">const</span><span> </span><span class="ͼm">handleSubmit</span><span> </span><span class="ͼg">=</span><span> (</span><span class="ͼm">e</span><span>) => {</span><br/><span>    </span><span class="ͼm">e</span><span class="ͼg">.</span><span>preventDefault();</span><br/><br/><span>    </span><span class="ͼm">console</span><span class="ͼg">.</span><span>log(</span><span class="ͼk">"Submitted Data:"</span><span>, </span><span class="ͼm">formData</span><span>);</span><br/><span>  };</span><br/><br/><span>  </span><span class="ͼg">const</span><span> </span><span class="ͼm">renderField</span><span> </span><span class="ͼg">=</span><span> (</span><span class="ͼm">field</span><span>) => {</span><br/><span>    </span><span class="ͼg">switch</span><span> (</span><span class="ͼm">field</span><span class="ͼg">.</span><span>type) {</span><br/><span>      </span><span class="ͼg">case</span><span> </span><span class="ͼk">"text"</span><span>:</span><br/><span>        </span><span class="ͼg">return</span><span> (</span><br/><span>          </span><span class="ͼo"><input</span><br/><span>            </span><span class="ͼn">type</span><span class="ͼg">=</span><span class="ͼk">"text"</span><br/><span>            </span><span class="ͼn">value</span><span class="ͼg">=</span><span>{</span><span class="ͼm">formData</span><span>[</span><span class="ͼm">field</span><span class="ͼg">.</span><span>id] </span><span class="ͼg">||</span><span> </span><span class="ͼk">""</span><span>}</span><br/><span>            </span><span class="ͼn">onChange</span><span class="ͼg">=</span><span>{(</span><span class="ͼm">e</span><span>) =></span><br/><span>              </span><span class="ͼm">handleChange</span><span>(</span><span class="ͼm">field</span><span class="ͼg">.</span><span>id, </span><span class="ͼm">e</span><span class="ͼg">.</span><span>target</span><span class="ͼg">.</span><span>value)</span><br/><span>            }</span><br/><span>          </span><span class="ͼo">/></span><br/><span>        );</span><br/><br/><span>      </span><span class="ͼg">case</span><span> </span><span class="ͼk">"select"</span><span>:</span><br/><span>        </span><span class="ͼg">return</span><span> (</span><br/><span>          </span><span class="ͼo"><select</span><br/><span>            </span><span class="ͼn">value</span><span class="ͼg">=</span><span>{</span><span class="ͼm">formData</span><span>[</span><span class="ͼm">field</span><span class="ͼg">.</span><span>id] </span><span class="ͼg">||</span><span> </span><span class="ͼk">""</span><span>}</span><br/><span>            </span><span class="ͼn">onChange</span><span class="ͼg">=</span><span>{(</span><span class="ͼm">e</span><span>) =></span><br/><span>              </span><span class="ͼm">handleChange</span><span>(</span><span class="ͼm">field</span><span class="ͼg">.</span><span>id, </span><span class="ͼm">e</span><span class="ͼg">.</span><span>target</span><span class="ͼg">.</span><span>value)</span><br/><span>            }</span><br/><span>          </span><span class="ͼo">></span><br/><span>            </span><span class="ͼo"><option</span><span> </span><span class="ͼn">value</span><span class="ͼg">=</span><span class="ͼk">""</span><span class="ͼo">></span><span>Select</span><span class="ͼo"></option></span><br/><br/><span>            {</span><span class="ͼm">field</span><span class="ͼg">.</span><span>options</span><span class="ͼg">.</span><span>map((</span><span class="ͼm">option</span><span>) => (</span><br/><span>              </span><span class="ͼo"><option</span><br/><span>                </span><span class="ͼn">key</span><span class="ͼg">=</span><span>{</span><span class="ͼm">option</span><span>}</span><br/><span>                </span><span class="ͼn">value</span><span class="ͼg">=</span><span>{</span><span class="ͼm">option</span><span>}</span><br/><span>              </span><span class="ͼo">></span><br/><span>                {</span><span class="ͼm">option</span><span>}</span><br/><span>              </span><span class="ͼo"></option></span><br/><span>            ))}</span><br/><span>          </span><span class="ͼo"></select></span><br/><span>        );</span><br/><br/><span>      </span><span class="ͼg">case</span><span> </span><span class="ͼk">"checkbox"</span><span>:</span><br/><span>        </span><span class="ͼg">return</span><span> (</span><br/><span>          </span><span class="ͼo"><input</span><br/><span>            </span><span class="ͼn">type</span><span class="ͼg">=</span><span class="ͼk">"checkbox"</span><br/><span>            </span><span class="ͼn">checked</span><span class="ͼg">=</span><span>{</span><span class="ͼm">formData</span><span>[</span><span class="ͼm">field</span><span class="ͼg">.</span><span>id] </span><span class="ͼg">||</span><span> </span><span class="ͼj">false</span><span>}</span><br/><span>            </span><span class="ͼn">onChange</span><span class="ͼg">=</span><span>{(</span><span class="ͼm">e</span><span>) =></span><br/><span>              </span><span class="ͼm">handleChange</span><span>(</span><span class="ͼm">field</span><span class="ͼg">.</span><span>id, </span><span class="ͼm">e</span><span class="ͼg">.</span><span>target</span><span class="ͼg">.</span><span>checked)</span><br/><span>            }</span><br/><span>          </span><span class="ͼo">/></span><br/><span>        );</span><br/><br/><span>      </span><span class="ͼg">default</span><span>:</span><br/><span>        </span><span class="ͼg">return</span><span> </span><span class="ͼj">null</span><span>;</span><br/><span>    }</span><br/><span>  };</span><br/><br/><span>  </span><span class="ͼg">return</span><span> (</span><br/><span>    </span><span class="ͼo"><form</span><span> </span><span class="ͼn">onSubmit</span><span class="ͼg">=</span><span>{</span><span class="ͼm">handleSubmit</span><span>}</span><span class="ͼo">></span><br/><span>      </span><span class="ͼo"><h2></span><span>Dynamic Form Builder</span><span class="ͼo"></h2></span><br/><br/><span>      {</span><span class="ͼm">formConfig</span><span class="ͼg">.</span><span>map((</span><span class="ͼm">field</span><span>) => (</span><br/><span>        </span><span class="ͼo"><div</span><br/><span>          </span><span class="ͼn">key</span><span class="ͼg">=</span><span>{</span><span class="ͼm">field</span><span class="ͼg">.</span><span>id}</span><br/><span>          </span><span class="ͼn">style</span><span class="ͼg">=</span><span>{{ marginBottom: </span><span class="ͼk">"20px"</span><span> }}</span><br/><span>        </span><span class="ͼo">></span><br/><span>          </span><span class="ͼo"><label</span><br/><span>            </span><span class="ͼn">style</span><span class="ͼg">=</span><span>{{</span><br/><span>              display: </span><span class="ͼk">"block"</span><span>,</span><br/><span>              marginBottom: </span><span class="ͼk">"5px"</span><br/><span>            }}</span><br/><span>          </span><span class="ͼo">></span><br/><span>            {</span><span class="ͼm">field</span><span class="ͼg">.</span><span>label}</span><br/><span>          </span><span class="ͼo"></label></span><br/><br/><span>          {</span><span class="ͼm">renderField</span><span>(</span><span class="ͼm">field</span><span>)}</span><br/><span>        </span><span class="ͼo"></div></span><br/><span>      ))}</span><br/><br/><span>      </span><span class="ͼo"><button</span><span> </span><span class="ͼn">type</span><span class="ͼg">=</span><span class="ͼk">"submit"</span><span class="ͼo">></span><br/><span>        Submit</span><br/><span>      </span><span class="ͼo"></button></span><br/><span>    </span><span class="ͼo"></form></span><br/><span>  );</span><br/><span>}</span><br/><br/><span class="ͼg">export</span><span> </span><span class="ͼg">default</span><span> </span><span class="ͼm">DynamicForm</span><span>;</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+import React, { useState } from "react";
+
+const formConfig = [
+  {
+    id: "name",
+    label: "Name",
+    type: "text",
+  },
+  {
+    id: "country",
+    label: "Country",
+    type: "select",
+    options: ["India", "USA", "Canada"],
+  },
+  {
+    id: "isAdmin",
+    label: "Is Admin",
+    type: "checkbox",
+  },
+];
+
+function DynamicForm() {
+  const [formData, setFormData] = useState({});
+
+  const handleChange = (id, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      [id]: value,
+    }));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    console.log("Submitted Data:", formData);
+  };
+
+  const renderField = (field) => {
+    switch (field.type) {
+      case "text":
+        return (
+          <input
+            type="text"
+            value={formData[field.id] || ""}
+            onChange={(e) => handleChange(field.id, e.target.value)}
+          />
+        );
+
+      case "select":
+        return (
+          <select
+            value={formData[field.id] || ""}
+            onChange={(e) => handleChange(field.id, e.target.value)}
+          >
+            <option value="">Select</option>
+
+            {field.options.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        );
+
+      case "checkbox":
+        return (
+          <input
+            type="checkbox"
+            checked={formData[field.id] || false}
+            onChange={(e) => handleChange(field.id, e.target.checked)}
+          />
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <h2>Dynamic Form Builder</h2>
+
+      {formConfig.map((field) => (
+        <div key={field.id} style={{ marginBottom: "20px" }}>
+          <label
+            style={{
+              display: "block",
+              marginBottom: "5px",
+            }}
+          >
+            {field.label}
+          </label>
+
+          {renderField(field)}
+        </div>
+      ))}
+
+      <button type="submit">Submit</button>
+    </form>
+  );
+}
+
+export default DynamicForm;
+```
 
 ---
 
@@ -871,7 +1289,9 @@ This problem is NOT about rendering inputs only.
 
 The actual challenge is:
 
-<pre class="overflow-visible! px-0!" data-start="3619" data-end="3690"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>Can your UI be driven entirely by configuration?</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```txt
+Can your UI be driven entirely by configuration?
+```
 
 This is foundational in scalable frontend architecture.
 
@@ -911,13 +1331,21 @@ Interviewers want to see:
 
 ## State Design
 
-<pre class="overflow-visible! px-0!" data-start="4289" data-end="4357"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> [</span><span class="ͼm">formData</span><span>, </span><span class="ͼm">setFormData</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>({});</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const [formData, setFormData] = useState({});
+```
 
 We use object-based normalized state.
 
 Example:
 
-<pre class="overflow-visible! px-0!" data-start="4408" data-end="4493"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>{</span><br/><span>  "name": </span><span class="ͼk">"John"</span><span>,</span><br/><span>  "country": </span><span class="ͼk">"India"</span><span>,</span><br/><span>  "isAdmin": </span><span class="ͼj">true</span><br/><span>}</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```json
+{
+  "name": "John",
+  "country": "India",
+  "isAdmin": true
+}
+```
 
 ---
 
@@ -927,7 +1355,10 @@ Because fields are dynamic.
 
 You CANNOT do:
 
-<pre class="overflow-visible! px-0!" data-start="4584" data-end="4688"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> [</span><span class="ͼm">name</span><span>, </span><span class="ͼm">setName</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>(</span><span class="ͼk">""</span><span>);</span><br/><span class="ͼg">const</span><span> [</span><span class="ͼm">country</span><span>, </span><span class="ͼm">setCountry</span><span>] </span><span class="ͼg">=</span><span> </span><span class="ͼm">useState</span><span>(</span><span class="ͼk">""</span><span>);</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const [name, setName] = useState("");
+const [country, setCountry] = useState("");
+```
 
 Why?
 
@@ -942,7 +1373,9 @@ This is a very important architectural point.
 
 # Step 4 — Generic Change Handler
 
-<pre class="overflow-visible! px-0!" data-start="4852" data-end="4912"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">const</span><span> </span><span class="ͼm">handleChange</span><span> </span><span class="ͼg">=</span><span> (</span><span class="ͼm">id</span><span>, </span><span class="ͼm">value</span><span>) => {</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+const handleChange = (id, value) => {
+```
 
 This creates:
 
@@ -957,7 +1390,11 @@ Without generic handling:
 
 You’d end up with:
 
-<pre class="overflow-visible! px-0!" data-start="5051" data-end="5137"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼm">handleNameChange</span><span>()</span><br/><span class="ͼm">handleCountryChange</span><span>()</span><br/><span class="ͼm">handleCheckboxChange</span><span>()</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+handleNameChange();
+handleCountryChange();
+handleCheckboxChange();
+```
 
 This becomes impossible to scale.
 
@@ -965,17 +1402,27 @@ This becomes impossible to scale.
 
 # Step 5 — Understanding Dynamic Keys
 
-<pre class="overflow-visible! px-0!" data-start="5218" data-end="5252"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>[</span><span class="ͼm">id</span><span>]: </span><span class="ͼm">value</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+[id]: value
+```
 
 This is computed property syntax.
 
 Example:
 
-<pre class="overflow-visible! px-0!" data-start="5299" data-end="5340"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>{</span><br/><span>  </span><span class="ͼo">name</span><span>: </span><span class="ͼk">"John"</span><br/><span>}</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+{
+  name: "John";
+}
+```
 
 or
 
-<pre class="overflow-visible! px-0!" data-start="5346" data-end="5391"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>{</span><br/><span>  </span><span class="ͼo">country</span><span>: </span><span class="ͼk">"India"</span><br/><span>}</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+{
+  country: "India";
+}
+```
 
 depending on field ID.
 
@@ -983,7 +1430,12 @@ depending on field ID.
 
 # Step 6 — Why Functional State Updates Matter
 
-<pre class="overflow-visible! px-0!" data-start="5470" data-end="5547"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼm">setFormData</span><span>((</span><span class="ͼm">prev</span><span>) => ({</span><br/><span>  ...</span><span class="ͼm">prev</span><span>,</span><br/><span>  [</span><span class="ͼm">id</span><span>]: </span><span class="ͼm">value</span><br/><span>}));</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+setFormData((prev) => ({
+  ...prev,
+  [id]: value,
+}));
+```
 
 This is VERY important.
 
@@ -1004,7 +1456,9 @@ Senior engineers are expected to know this deeply.
 
 ## Core Idea
 
-<pre class="overflow-visible! px-0!" data-start="5814" data-end="5856"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼg">switch</span><span> (</span><span class="ͼm">field</span><span class="ͼg">.</span><span>type)</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+switch (field.type)
+```
 
 We map configuration → UI.
 
@@ -1014,7 +1468,9 @@ This is the heart of schema-driven UI systems.
 
 # Text Field Rendering
 
-<pre class="overflow-visible! px-0!" data-start="5963" data-end="6007"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼo"><input</span><span> </span><span class="ͼn">type</span><span class="ͼg">=</span><span class="ͼk">"text"</span><span> </span><span class="ͼo">/></span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+<input type="text" />
+```
 
 Simple controlled input.
 
@@ -1022,4 +1478,2364 @@ Simple controlled input.
 
 # Select Rendering
 
-<pre class="overflow-visible! px-0!" data-start="6060" data-end="6091"><div class="relative w-full mt-4 mb-1"><div class=""><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼo"><select></span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></pre>
+```jsx
+<select>
+```
+
+Notice:
+
+```jsx
+field.options.map(...)
+```
+
+Options are also config-driven.
+
+---
+
+# Checkbox Rendering
+
+Checkboxes are tricky because:
+
+```txt
+value !== checked
+```
+
+Checkboxes use:
+
+```jsx
+e.target.checked;
+```
+
+not:
+
+```jsx
+e.target.value;
+```
+
+Interviewers often check whether candidates know this.
+
+---
+
+# Step 8 — Controlled Components
+
+All fields are controlled:
+
+```jsx
+value={formData[field.id]}
+```
+
+Meaning:
+
+- React state is source of truth
+
+---
+
+# Why Controlled Components Matter
+
+They allow:
+
+- validation
+- conditional rendering
+- serialization
+- centralized form state
+- dynamic behavior
+
+Critical for enterprise forms.
+
+---
+
+# Step 9 — Why `key` Matters
+
+```jsx
+key={field.id}
+```
+
+React uses keys for reconciliation.
+
+Without stable keys:
+
+- incorrect rerenders
+- state mismatches
+- performance problems
+
+---
+
+# Important Follow-Up Questions
+
+---
+
+# Q1: How Would You Add Validation?
+
+Strong candidates discuss:
+
+---
+
+## Validation Schema
+
+Example:
+
+```json
+{
+  "required": true,
+  "minLength": 3
+}
+```
+
+---
+
+## Better Architecture
+
+Use validation libraries:
+
+- Yup
+- Zod
+
+or:
+
+- JSON-schema validation
+
+---
+
+# Q2: How Would You Support Nested Fields?
+
+Example:
+
+```json
+{
+  "user": {
+    "address": {
+      "city": "Kolkata"
+    }
+  }
+}
+```
+
+Now state handling becomes harder.
+
+Senior-level discussion:
+
+- deep updates
+- immutable updates
+- normalization strategies
+
+---
+
+# Q3: How Would You Optimize Performance?
+
+Large forms can rerender excessively.
+
+Strong answers:
+
+- `React.memo`
+- field-level memoization
+- form libraries like React Hook Form
+- uncontrolled input optimization
+
+---
+
+# Q4: Why React Hook Form Is Faster?
+
+Excellent senior-level discussion.
+
+Because:
+
+- it uses uncontrolled components internally
+- minimizes rerenders
+
+Whereas naive controlled forms rerender entire tree frequently.
+
+This is a major frontend architecture discussion point.
+
+---
+
+# Q5: How Would You Make This Extensible?
+
+Strong answers include:
+
+---
+
+## Field Registry Pattern
+
+Instead of switch:
+
+```jsx
+const fieldRegistry = {
+  text: TextInput,
+  select: SelectInput,
+  checkbox: CheckboxInput,
+};
+```
+
+Then:
+
+```jsx
+const Component = fieldRegistry[field.type];
+```
+
+This is MUCH more scalable.
+
+Architect-level answer.
+
+---
+
+# Better Enterprise Architecture
+
+---
+
+# Separate Responsibilities
+
+---
+
+## Form Renderer
+
+Responsible for:
+
+- rendering layout
+
+---
+
+## Field Components
+
+Responsible for:
+
+- input behavior
+
+---
+
+## Validation Engine
+
+Responsible for:
+
+- validation rules
+
+---
+
+## State Engine
+
+Responsible for:
+
+- updates
+- submission
+
+This separation is critical at scale.
+
+---
+
+# Real Production Concerns
+
+Senior candidates should discuss:
+
+- dynamic dependencies between fields
+- async validation
+- conditional fields
+- form persistence
+- autosave
+- dirty state tracking
+- accessibility
+- localization/i18n
+- huge form performance
+- schema versioning
+
+---
+
+# Common Mistakes Weak Candidates Make
+
+---
+
+## Mistake 1
+
+Hardcoding fields.
+
+---
+
+## Mistake 2
+
+Separate state for every input.
+
+---
+
+## Mistake 3
+
+No abstraction.
+
+---
+
+## Mistake 4
+
+Large switch-case everywhere.
+
+---
+
+## Mistake 5
+
+Ignoring rerender performance.
+
+---
+
+# What Makes This a Strong Senior-Level Answer
+
+Strong candidates:
+
+- think schema-first
+- discuss extensibility
+- separate concerns
+- mention performance
+- discuss enterprise use cases
+- understand controlled/uncontrolled tradeoffs
+
+Weak candidates:
+
+- only render inputs
+- ignore scalability
+- ignore abstraction
+- ignore validation architecture
+
+# React Hands-on Interview Question #4
+
+# Build a Multi-Select Dropdown with Search and Outside Click Handling
+
+This is a very common Senior Frontend Engineer / Technical Lead interview problem.
+
+Interviewers ask this because it tests:
+
+- React state management
+- Component interaction
+- Event handling
+- DOM APIs
+- `useRef`
+- Performance optimization
+- UX thinking
+- Accessibility awareness
+- Complex UI behavior management
+
+This is close to real-world components used in:
+
+- Admin dashboards
+- Filters
+- Enterprise data tables
+- Search systems
+- Analytics platforms
+
+---
+
+# Problem Statement
+
+Build a reusable multi-select dropdown component where:
+
+- Clicking input opens dropdown
+- User can search options
+- User can select multiple items
+- Selected items appear as tags
+- Clicking outside closes dropdown
+- Already selected items should not duplicate
+
+---
+
+# Expected Solution
+
+```jsx
+import React, { useEffect, useMemo, useRef, useState } from "react";
+
+const optionsData = [
+  "React",
+  "Angular",
+  "Vue",
+  "Svelte",
+  "Next.js",
+  "TypeScript",
+  "JavaScript",
+];
+
+function MultiSelectDropdown() {
+  const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState([]);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const dropdownRef = useRef(null);
+
+  // Filtered options
+  const filteredOptions = useMemo(() => {
+    return optionsData.filter(
+      (item) =>
+        item.toLowerCase().includes(search.toLowerCase()) &&
+        !selected.includes(item),
+    );
+  }, [search, selected]);
+
+  // Handle outside click
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, []);
+
+  const handleSelect = (item) => {
+    setSelected((prev) => [...prev, item]);
+    setSearch("");
+  };
+
+  const removeItem = (itemToRemove) => {
+    setSelected((prev) => prev.filter((item) => item !== itemToRemove));
+  };
+
+  return (
+    <div
+      ref={dropdownRef}
+      style={{
+        width: "300px",
+        position: "relative",
+      }}
+    >
+      <div
+        style={{
+          border: "1px solid #ccc",
+          padding: "10px",
+          minHeight: "50px",
+        }}
+        onClick={() => setIsOpen(true)}
+      >
+        {/* Selected Tags */}
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "5px",
+            marginBottom: "5px",
+          }}
+        >
+          {selected.map((item) => (
+            <div
+              key={item}
+              style={{
+                background: "#eee",
+                padding: "5px 10px",
+                borderRadius: "5px",
+              }}
+            >
+              {item}
+
+              <button
+                onClick={() => removeItem(item)}
+                style={{
+                  marginLeft: "5px",
+                }}
+              >
+                x
+              </button>
+            </div>
+          ))}
+        </div>
+
+        {/* Search Input */}
+        <input
+          type="text"
+          placeholder="Search..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          style={{
+            width: "100%",
+            border: "none",
+            outline: "none",
+          }}
+        />
+      </div>
+
+      {/* Dropdown */}
+      {isOpen && (
+        <div
+          style={{
+            border: "1px solid #ccc",
+            position: "absolute",
+            width: "100%",
+            background: "#fff",
+            maxHeight: "200px",
+            overflowY: "auto",
+            zIndex: 1000,
+          }}
+        >
+          {filteredOptions.length > 0 ? (
+            filteredOptions.map((item) => (
+              <div
+                key={item}
+                onClick={() => handleSelect(item)}
+                style={{
+                  padding: "10px",
+                  cursor: "pointer",
+                }}
+              >
+                {item}
+              </div>
+            ))
+          ) : (
+            <div style={{ padding: "10px" }}>No results found</div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default MultiSelectDropdown;
+```
+
+---
+
+# Deep Interview-Level Explanation
+
+---
+
+# Step 1 — Why This Is a Good Interview Problem
+
+This problem combines multiple frontend concepts together:
+
+```txt
+state + refs + DOM events + filtering + rendering + UX
+```
+
+It evaluates whether you can build:
+
+- reusable UI primitives
+- complex interactive components
+
+This is very close to real production frontend work.
+
+---
+
+# Step 2 — Understanding Component State Design
+
+---
+
+# Search State
+
+```jsx
+const [search, setSearch] = useState("");
+```
+
+Stores:
+
+- current search input value
+
+---
+
+# Selected Items State
+
+```jsx
+const [selected, setSelected] = useState([]);
+```
+
+Stores:
+
+- all selected options
+
+Example:
+
+```json
+["React", "TypeScript"]
+```
+
+---
+
+# Dropdown Visibility State
+
+```jsx
+const [isOpen, setIsOpen] = useState(false);
+```
+
+Controls:
+
+- dropdown open/close behavior
+
+Separating UI state from data state is important.
+
+---
+
+# Step 3 — Understanding `useRef`
+
+```jsx
+const dropdownRef = useRef(null);
+```
+
+This is one of the MOST important React interview topics.
+
+---
+
+# What `useRef` Does Here
+
+It stores reference to DOM element:
+
+```txt
+<div ref={dropdownRef}>
+```
+
+Now:
+
+```jsx
+dropdownRef.current;
+```
+
+points to actual DOM node.
+
+---
+
+# Why We Need DOM Access
+
+Because React itself does NOT provide:
+
+- outside click detection
+
+We need browser DOM APIs.
+
+This is a very common real-world scenario.
+
+---
+
+# Step 4 — Outside Click Handling
+
+---
+
+# Core Logic
+
+```jsx
+if (
+  dropdownRef.current &&
+  !dropdownRef.current.contains(event.target)
+)
+```
+
+Meaning:
+
+```txt
+If clicked element is NOT inside dropdown
+```
+
+then close dropdown.
+
+---
+
+# Why `contains()` Matters
+
+```jsx
+.contains()
+```
+
+is a DOM API.
+
+It checks:
+
+- whether clicked element exists inside another element
+
+This is a critical frontend/browser concept.
+
+---
+
+# Step 5 — Why Event Cleanup Is Critical
+
+```jsx
+document.removeEventListener(...)
+```
+
+Without cleanup:
+
+- memory leaks happen
+- duplicate listeners accumulate
+- component behavior becomes buggy
+
+Senior engineers are expected to ALWAYS think about cleanup.
+
+---
+
+# Step 6 — Understanding `useMemo`
+
+---
+
+# Problem Without Memoization
+
+Filtering runs on EVERY render.
+
+Potential issue:
+
+- large datasets become expensive
+
+---
+
+# Solution
+
+```jsx
+const filteredOptions = useMemo(() => {
+```
+
+Memoizes computed results.
+
+Now recalculation happens ONLY when:
+
+- `search` changes
+- `selected` changes
+
+---
+
+# Why This Matters
+
+For small arrays:
+
+- no visible difference
+
+For enterprise datasets:
+
+- huge performance impact
+
+Interviewers often check whether candidates understand:
+
+- premature optimization vs necessary optimization
+
+---
+
+# Step 7 — Preventing Duplicate Selection
+
+---
+
+# Core Logic
+
+```jsx
+!selected.includes(item);
+```
+
+We exclude already selected items.
+
+Otherwise:
+
+- duplicates appear
+- inconsistent UI behavior happens
+
+---
+
+# Step 8 — Functional State Updates
+
+```jsx
+setSelected((prev) => [...prev, item]);
+```
+
+Very important.
+
+Why?
+
+Because React state updates are async.
+
+Using:
+
+```jsx
+setSelected([...selected, item]);
+```
+
+can create stale state bugs during rapid updates.
+
+---
+
+# Step 9 — Removing Selected Items
+
+```jsx
+filter((item) => item !== itemToRemove);
+```
+
+This creates immutable update.
+
+Important React principle:
+
+```txt
+Never mutate state directly
+```
+
+Bad:
+
+```jsx
+selected.splice(...)
+```
+
+Good:
+
+- create new array
+
+---
+
+# Step 10 — Controlled Input
+
+```jsx
+value = { search };
+```
+
+React state controls input value.
+
+This enables:
+
+- dynamic filtering
+- validation
+- predictable UI behavior
+
+---
+
+# Important Follow-Up Questions
+
+---
+
+# Q1: Why Not Use `useRef` for State?
+
+Excellent interview discussion.
+
+`useRef`:
+
+- does NOT trigger rerenders
+
+`useState`:
+
+- DOES trigger rerenders
+
+We use:
+
+- `useState` for UI updates
+- `useRef` for mutable DOM references
+
+This distinction is extremely important.
+
+---
+
+# Q2: Why Use `mousedown` Instead of `click`?
+
+Subtle but important.
+
+`mousedown` fires BEFORE `click`.
+
+Using `click` can cause:
+
+- dropdown closes after selection logic
+- inconsistent timing bugs
+
+Senior engineers often know these browser event nuances.
+
+---
+
+# Q3: How Would You Optimize for 10,000 Options?
+
+Strong answers:
+
+- virtualization
+- debounced search
+- async search
+- pagination
+- server-side filtering
+
+Libraries:
+
+- react-window
+- react-virtualized
+
+---
+
+# Q4: How Would You Improve Accessibility?
+
+Very important in product companies.
+
+Expected answers:
+
+- keyboard navigation
+- arrow key support
+- ARIA roles
+- focus trapping
+- screen reader support
+
+---
+
+# Q5: How Would You Make This Reusable?
+
+Strong senior-level answer:
+
+---
+
+# Extract Generic Component
+
+```jsx
+<MultiSelect options={options} value={selected} onChange={setSelected} />
+```
+
+Now component becomes reusable across app.
+
+---
+
+# Better Architecture
+
+---
+
+# Separate Responsibilities
+
+---
+
+## Dropdown Container
+
+Handles:
+
+- open/close state
+
+---
+
+## Search Input
+
+Handles:
+
+- search input
+
+---
+
+## Options List
+
+Handles:
+
+- rendering options
+
+---
+
+## Tag Renderer
+
+Handles:
+
+- selected items
+
+---
+
+## Hook
+
+```jsx
+useOutsideClick();
+```
+
+Reusable custom hook.
+
+This is strong frontend architecture thinking.
+
+---
+
+# Production-Level Improvements
+
+Strong candidates discuss:
+
+- debounced searching
+- async option loading
+- keyboard support
+- focus management
+- virtualization
+- mobile UX
+- accessibility
+- portal rendering
+- positioning libraries (Popper.js)
+- controlled vs uncontrolled APIs
+
+---
+
+# Common Mistakes Weak Candidates Make
+
+---
+
+# Mistake 1
+
+Forget cleanup.
+
+---
+
+# Mistake 2
+
+Mutate arrays directly.
+
+---
+
+# Mistake 3
+
+Ignore outside click handling.
+
+---
+
+# Mistake 4
+
+Ignore duplicate selections.
+
+---
+
+# Mistake 5
+
+No accessibility consideration.
+
+---
+
+# What Makes This a Strong Senior-Level Answer
+
+Strong candidates:
+
+- explain `useRef` deeply
+- understand DOM APIs
+- think about accessibility
+- discuss performance
+- discuss architecture separation
+- mention scalability improvements
+
+Weak candidates:
+
+- only render dropdown
+- ignore cleanup
+- ignore performance
+- ignore browser behavior nuances
+
+# React Hands-on Interview Question #5
+
+# Build a File Upload Component with Preview, Validation, and Progress Tracking
+
+This is a very strong Senior Frontend / Frontend Architect interview problem because it combines:
+
+- React state management
+- File handling APIs
+- Async operations
+- Browser APIs
+- Validation
+- UX considerations
+- Performance thinking
+- Cleanup handling
+- Real-world product requirements
+
+This is extremely close to real enterprise implementations:
+
+- profile uploads
+- document management systems
+- media platforms
+- CMS tools
+- onboarding systems
+
+---
+
+# Problem Statement
+
+Build a file upload component where:
+
+- User can select image files
+- Preview selected image
+- Validate file size/type
+- Show upload progress
+- Allow removing selected file
+- Prevent invalid uploads
+
+---
+
+# Expected Solution
+
+```jsx
+import React, { useEffect, useRef, useState } from "react";
+
+const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
+
+function FileUpload() {
+  const [file, setFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [error, setError] = useState("");
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploading, setUploading] = useState(false);
+
+  const intervalRef = useRef(null);
+
+  const validateFile = (selectedFile) => {
+    if (!selectedFile.type.startsWith("image/")) {
+      return "Only image files are allowed";
+    }
+
+    if (selectedFile.size > MAX_FILE_SIZE) {
+      return "File size exceeds 2MB";
+    }
+
+    return "";
+  };
+
+  const handleFileChange = (e) => {
+    const selectedFile = e.target.files[0];
+
+    if (!selectedFile) return;
+
+    const validationError = validateFile(selectedFile);
+
+    if (validationError) {
+      setError(validationError);
+      setFile(null);
+      setPreviewUrl("");
+      return;
+    }
+
+    setError("");
+    setFile(selectedFile);
+
+    const objectUrl = URL.createObjectURL(selectedFile);
+
+    setPreviewUrl(objectUrl);
+  };
+
+  const simulateUpload = () => {
+    if (!file) return;
+
+    setUploading(true);
+    setUploadProgress(0);
+
+    intervalRef.current = setInterval(() => {
+      setUploadProgress((prev) => {
+        if (prev >= 100) {
+          clearInterval(intervalRef.current);
+          setUploading(false);
+          return 100;
+        }
+
+        return prev + 10;
+      });
+    }, 300);
+  };
+
+  const removeFile = () => {
+    setFile(null);
+    setPreviewUrl("");
+    setError("");
+    setUploadProgress(0);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+
+      clearInterval(intervalRef.current);
+    };
+  }, [previewUrl]);
+
+  return (
+    <div style={{ padding: "20px" }}>
+      <h2>File Upload</h2>
+
+      <input type="file" accept="image/*" onChange={handleFileChange} />
+
+      {error && <p style={{ color: "red" }}>{error}</p>}
+
+      {previewUrl && (
+        <div style={{ marginTop: "20px" }}>
+          <img
+            src={previewUrl}
+            alt="Preview"
+            width="200"
+            style={{
+              display: "block",
+              marginBottom: "10px",
+            }}
+          />
+
+          <button onClick={simulateUpload}>Upload</button>
+
+          <button onClick={removeFile} style={{ marginLeft: "10px" }}>
+            Remove
+          </button>
+        </div>
+      )}
+
+      {uploading && (
+        <div style={{ marginTop: "20px" }}>
+          <p>Uploading: {uploadProgress}%</p>
+
+          <progress value={uploadProgress} max="100" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default FileUpload;
+```
+
+---
+
+# Deep Interview-Level Explanation
+
+---
+
+# Step 1 — Why This Is a Strong Interview Problem
+
+This problem tests real frontend engineering skills.
+
+Because file uploads involve:
+
+- browser APIs
+- async behavior
+- validation
+- memory management
+- user experience
+- backend interaction
+
+This is MUCH closer to real production work than simple counters/todos.
+
+---
+
+# Step 2 — Understanding File Input Behavior
+
+---
+
+# Important Concept
+
+```jsx
+<input type="file" />
+```
+
+is NOT a normal input.
+
+Unlike text inputs:
+
+- browser controls it heavily
+- value cannot be manually set reliably
+- file objects are special browser objects
+
+Interviewers often check whether candidates understand browser limitations.
+
+---
+
+# Step 3 — Understanding File Object
+
+When user selects file:
+
+```jsx
+e.target.files[0];
+```
+
+returns a `File` object.
+
+Example structure:
+
+```json
+{
+  "name": "photo.png",
+  "size": 120000,
+  "type": "image/png"
+}
+```
+
+---
+
+# Why This Matters
+
+Because validation depends on:
+
+- MIME type
+- size
+- metadata
+
+---
+
+# Step 4 — File Validation
+
+---
+
+# Type Validation
+
+```jsx
+selectedFile.type.startsWith("image/");
+```
+
+Ensures:
+
+- only image uploads allowed
+
+---
+
+# Why MIME Type Validation Matters
+
+Without validation:
+
+- unsupported files upload
+- backend errors happen
+- security risks increase
+
+---
+
+# Size Validation
+
+```jsx
+selectedFile.size > MAX_FILE_SIZE;
+```
+
+Important because:
+
+- huge files hurt performance
+- bandwidth waste
+- server cost increases
+
+Senior engineers are expected to think beyond UI only.
+
+---
+
+# Step 5 — Why Separate Validation Function
+
+```jsx
+const validateFile = (selectedFile) => {
+```
+
+Good architecture.
+
+Because:
+
+- reusable
+- testable
+- isolated responsibility
+
+Instead of mixing validation directly inside UI handlers.
+
+This is a strong senior-level practice.
+
+---
+
+# Step 6 — Image Preview Using Object URLs
+
+---
+
+# Core Logic
+
+```jsx
+URL.createObjectURL(selectedFile);
+```
+
+Creates temporary local browser URL.
+
+Example:
+
+```txt
+blob:http://localhost/abc123
+```
+
+This allows image preview BEFORE upload.
+
+---
+
+# Why This Is Better Than Base64
+
+Many candidates use:
+
+```jsx
+FileReader.readAsDataURL();
+```
+
+But Object URLs are:
+
+- faster
+- memory efficient
+- better for large files
+
+This is an excellent senior-level discussion point.
+
+---
+
+# Step 7 — Why Cleanup Is Extremely Important
+
+---
+
+# Core Cleanup
+
+```jsx
+URL.revokeObjectURL(previewUrl);
+```
+
+Without cleanup:
+
+- browser memory leaks happen
+- blobs remain in memory
+
+This is a VERY important real-world frontend issue.
+
+Senior candidates should ALWAYS discuss cleanup.
+
+---
+
+# Step 8 — Understanding Upload Progress Simulation
+
+---
+
+# Core Logic
+
+```jsx
+setInterval(...)
+```
+
+Simulates incremental upload progress.
+
+---
+
+# Why Functional Updates Matter Again
+
+```jsx
+setUploadProgress((prev) => {
+```
+
+Prevents stale state issues.
+
+Very important React principle.
+
+---
+
+# Step 9 — Why `useRef` Is Used Here
+
+```jsx
+const intervalRef = useRef(null);
+```
+
+We store interval ID in ref.
+
+Why not state?
+
+Because:
+
+- interval ID does NOT affect UI
+- rerender unnecessary
+
+This is one of the MOST important distinctions between:
+
+- `useState`
+- `useRef`
+
+---
+
+# Key Principle
+
+Use refs for:
+
+- mutable non-UI values
+
+Use state for:
+
+- UI-driven values
+
+---
+
+# Step 10 — Why Interval Cleanup Matters
+
+```jsx
+clearInterval(intervalRef.current);
+```
+
+Without cleanup:
+
+- intervals continue running
+- memory leaks happen
+- state updates on unmounted components occur
+
+This is a very common real production bug.
+
+---
+
+# Step 11 — Remove File Logic
+
+```jsx
+setFile(null);
+```
+
+Resets component state cleanly.
+
+Good UX requires:
+
+- allowing corrections
+- allowing re-selection
+
+---
+
+# Important Follow-Up Questions
+
+---
+
+# Q1: How Would You Upload Real Files to Backend?
+
+Strong candidates discuss:
+
+---
+
+# Using FormData
+
+```jsx
+const formData = new FormData();
+
+formData.append("file", file);
+```
+
+Then:
+
+```jsx
+fetch("/upload", {
+  method: "POST",
+  body: formData,
+});
+```
+
+---
+
+# Why FormData Matters
+
+Because:
+
+- files require multipart encoding
+- JSON alone cannot upload binary properly
+
+---
+
+# Q2: How Would You Track Real Upload Progress?
+
+`fetch()` alone does NOT support upload progress easily.
+
+Strong answer:
+
+- use Axios
+- or XMLHttpRequest
+
+Example:
+
+```jsx
+onUploadProgress;
+```
+
+This is a strong practical discussion point.
+
+---
+
+# Q3: How Would You Support Multiple Files?
+
+Strong answers:
+
+- use arrays
+- map through files
+- track progress per file
+
+State shape:
+
+```json
+[
+  {
+    "file": {},
+    "progress": 50
+  }
+]
+```
+
+---
+
+# Q4: How Would You Optimize Large File Uploads?
+
+Architect-level answers:
+
+- chunk uploads
+- resumable uploads
+- parallel chunking
+- signed URLs (S3)
+- background uploads
+
+This is very strong system-design discussion.
+
+---
+
+# Q5: How Would You Improve UX?
+
+Strong answers:
+
+- drag-and-drop
+- retry upload
+- cancel upload
+- upload queue
+- optimistic preview
+- image compression
+- skeleton states
+
+---
+
+# Q6: What Security Concerns Exist?
+
+Strong senior candidates discuss:
+
+- MIME spoofing
+- backend validation required
+- virus scanning
+- filename sanitization
+- upload limits
+
+This shows maturity beyond frontend-only thinking.
+
+---
+
+# Better Production Architecture
+
+---
+
+# Split Responsibilities
+
+---
+
+## Upload Hook
+
+```jsx
+useFileUpload();
+```
+
+Handles:
+
+- upload lifecycle
+- progress
+- cancellation
+
+---
+
+## UI Component
+
+Responsible for:
+
+- rendering only
+
+---
+
+## Validation Layer
+
+Handles:
+
+- reusable validation rules
+
+---
+
+## Upload Service
+
+Handles:
+
+- backend communication
+
+This separation is highly valued in architect interviews.
+
+---
+
+# Real Production Concerns
+
+Senior candidates should discuss:
+
+- upload cancellation
+- retry logic
+- chunk uploads
+- cloud storage integration
+- offline retry
+- image optimization
+- accessibility
+- mobile uploads
+- concurrent uploads
+- file deduplication
+
+---
+
+# Common Mistakes Weak Candidates Make
+
+---
+
+# Mistake 1
+
+No cleanup of object URLs.
+
+---
+
+# Mistake 2
+
+No validation.
+
+---
+
+# Mistake 3
+
+Using state unnecessarily for interval IDs.
+
+---
+
+# Mistake 4
+
+Ignoring upload errors.
+
+---
+
+# Mistake 5
+
+Ignoring backend/security concerns.
+
+---
+
+# What Makes This a Strong Senior-Level Answer
+
+Strong candidates:
+
+- understand browser file APIs deeply
+- discuss cleanup
+- separate concerns
+- discuss backend integration
+- think about scalability
+- discuss UX and security
+
+Weak candidates:
+
+- only preview image
+- ignore cleanup
+- ignore validation
+- ignore architecture
+- ignore production concerns
+
+# React Hands-on Interview Question #6
+
+# Build a Reusable Modal System with Portals and Context API
+
+This is an extremely important Senior Frontend / Frontend Architect interview problem.
+
+Why?
+
+Because it evaluates:
+
+- React architecture skills
+- Component composition
+- Portals
+- Context API
+- State orchestration
+- Reusability
+- Accessibility thinking
+- UI layering concepts
+- Scalable design-system thinking
+
+This is very close to real-world implementations used in:
+
+- enterprise dashboards
+- design systems
+- component libraries
+- SaaS products
+- admin panels
+
+---
+
+# Problem Statement
+
+Build a reusable modal system where:
+
+- Any component can open a modal
+- Modal renders above entire app
+- Modal closes on overlay click
+- Modal closes on ESC key
+- Modal content should be dynamic
+- Multiple components can trigger modals
+
+---
+
+# What Interviewer Is Actually Testing
+
+This problem is NOT about showing a popup.
+
+Interviewers want to evaluate:
+
+- Do you understand React Portals?
+- Can you avoid prop drilling?
+- Can you build reusable UI infrastructure?
+- Can you architect global UI systems?
+- Do you understand DOM layering problems?
+
+---
+
+# Expected Solution
+
+---
+
+# Step 1 — Create Modal Context
+
+```jsx
+import React, { createContext, useContext, useState } from "react";
+
+const ModalContext = createContext();
+
+export function ModalProvider({ children }) {
+  const [modalContent, setModalContent] = useState(null);
+
+  const openModal = (content) => {
+    setModalContent(content);
+  };
+
+  const closeModal = () => {
+    setModalContent(null);
+  };
+
+  return (
+    <ModalContext.Provider
+      value={{
+        openModal,
+        closeModal,
+      }}
+    >
+      {children}
+
+      {modalContent && <Modal onClose={closeModal}>{modalContent}</Modal>}
+    </ModalContext.Provider>
+  );
+}
+
+export function useModal() {
+  return useContext(ModalContext);
+}
+```
+
+---
+
+# Step 2 — Create Modal Component Using Portal
+
+```jsx
+import React, { useEffect } from "react";
+import ReactDOM from "react-dom";
+
+function Modal({ children, onClose }) {
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose]);
+
+  return ReactDOM.createPortal(
+    <div style={overlayStyle} onClick={onClose}>
+      <div style={modalStyle} onClick={(e) => e.stopPropagation()}>
+        {children}
+      </div>
+    </div>,
+    document.getElementById("modal-root"),
+  );
+}
+
+const overlayStyle = {
+  position: "fixed",
+  top: 0,
+  left: 0,
+  width: "100%",
+  height: "100%",
+  background: "rgba(0,0,0,0.5)",
+  display: "flex",
+  justifyContent: "center",
+  alignItems: "center",
+};
+
+const modalStyle = {
+  background: "#fff",
+  padding: "20px",
+  borderRadius: "8px",
+  minWidth: "300px",
+};
+
+export default Modal;
+```
+
+---
+
+# Step 3 — Use the Modal System
+
+```jsx
+import React from "react";
+import { ModalProvider, useModal } from "./ModalContext";
+
+function Dashboard() {
+  const { openModal } = useModal();
+
+  return (
+    <button
+      onClick={() =>
+        openModal(
+          <div>
+            <h2>User Details</h2>
+            <p>Welcome to the modal!</p>
+          </div>,
+        )
+      }
+    >
+      Open Modal
+    </button>
+  );
+}
+
+function App() {
+  return (
+    <ModalProvider>
+      <Dashboard />
+    </ModalProvider>
+  );
+}
+
+export default App;
+```
+
+---
+
+# Required HTML
+
+```html
+<div id="root"></div>
+<div id="modal-root"></div>
+```
+
+---
+
+# Deep Interview-Level Explanation
+
+---
+
+# Step 1 — Understanding the Real Problem
+
+At small scale:
+
+- local modal state works
+
+Example:
+
+```jsx
+const [isOpen, setIsOpen] = useState(false);
+```
+
+But at enterprise scale:
+
+- many components need modals
+- prop drilling becomes messy
+- z-index issues appear
+- layering becomes inconsistent
+
+Interviewers want to see:
+
+- scalable UI orchestration thinking
+
+---
+
+# Step 2 — Why Context API Is Used
+
+---
+
+# Problem Without Context
+
+Suppose deeply nested component needs modal.
+
+Without context:
+
+```txt
+App
+ ↓
+Layout
+ ↓
+Dashboard
+ ↓
+Table
+ ↓
+Button
+```
+
+You would pass:
+
+```jsx
+openModal;
+```
+
+through multiple levels.
+
+This is:
+
+- prop drilling
+- hard to maintain
+- tightly coupled
+
+---
+
+# Solution
+
+Context provides:
+
+- global modal access
+
+Now ANY component can:
+
+```jsx
+const { openModal } = useModal();
+```
+
+This is much cleaner architecture.
+
+---
+
+# Step 3 — Understanding React Portal
+
+This is one of the MOST important React interview concepts.
+
+---
+
+# Core Portal Logic
+
+```jsx
+ReactDOM.createPortal(...)
+```
+
+---
+
+# Why Portals Exist
+
+Normally React renders inside:
+
+```html
+<div id="root"></div>
+```
+
+But modals often need:
+
+- escape parent overflow
+- escape stacking contexts
+- render above everything
+
+Portals allow rendering OUTSIDE parent DOM hierarchy.
+
+---
+
+# Important Distinction
+
+Portal changes:
+
+- DOM placement
+
+BUT NOT:
+
+- React component hierarchy
+
+This is a VERY important interview concept.
+
+Context still works through portals.
+
+Many candidates misunderstand this.
+
+---
+
+# Step 4 — Why Separate `modal-root`
+
+```html
+<div id="modal-root"></div>
+```
+
+Creates dedicated overlay layer.
+
+Advantages:
+
+- cleaner layering
+- predictable z-index
+- separation of UI layers
+
+This is common design-system architecture.
+
+---
+
+# Step 5 — Overlay Click Handling
+
+---
+
+# Core Logic
+
+```jsx
+onClick = { onClose };
+```
+
+Clicking overlay closes modal.
+
+---
+
+# Problem
+
+Without stopping propagation:
+
+- clicking INSIDE modal also closes it
+
+---
+
+# Solution
+
+```jsx
+e.stopPropagation();
+```
+
+This prevents bubbling to overlay.
+
+This tests understanding of:
+
+- DOM event propagation
+- bubbling
+
+---
+
+# Step 6 — ESC Key Handling
+
+---
+
+# Core Logic
+
+```jsx
+if (e.key === "Escape")
+```
+
+This improves:
+
+- usability
+- accessibility
+- keyboard support
+
+Very important production consideration.
+
+---
+
+# Step 7 — Why Cleanup Matters Again
+
+```jsx
+removeEventListener(...)
+```
+
+Without cleanup:
+
+- listeners accumulate
+- duplicate events fire
+- memory leaks happen
+
+Senior engineers MUST always think about lifecycle cleanup.
+
+---
+
+# Step 8 — Dynamic Modal Content
+
+---
+
+# Core Idea
+
+```jsx
+openModal(<SomeComponent />);
+```
+
+This makes modal system:
+
+- generic
+- reusable
+
+Instead of hardcoding:
+
+- specific modal types
+
+This is powerful architectural abstraction.
+
+---
+
+# Important Follow-Up Questions
+
+---
+
+# Q1: Why Not Just Use Local State?
+
+Excellent discussion point.
+
+Local state works for:
+
+- simple apps
+
+But fails for:
+
+- globally orchestrated UI
+- deeply nested triggers
+- design systems
+
+---
+
+# Q2: How Would You Support Multiple Modals?
+
+Strong answers:
+
+- modal stack
+- queue system
+
+State becomes:
+
+```json
+[
+  {
+    "id": 1,
+    "content": {}
+  }
+]
+```
+
+---
+
+# Q3: How Would You Prevent Background Scroll?
+
+Excellent real-world discussion.
+
+Example:
+
+```jsx
+document.body.style.overflow = "hidden";
+```
+
+Cleanup required on close.
+
+This is very common production requirement.
+
+---
+
+# Q4: How Would You Improve Accessibility?
+
+Strong candidates discuss:
+
+- focus trapping
+- returning focus on close
+- ARIA roles
+- keyboard navigation
+- screen reader announcements
+
+This is VERY important in product companies.
+
+---
+
+# Q5: Why Portals Instead of `position: fixed`?
+
+Excellent senior-level discussion.
+
+Because portals solve:
+
+- stacking context issues
+- overflow hidden issues
+- nested layout clipping
+
+Not just positioning.
+
+---
+
+# Better Enterprise Architecture
+
+---
+
+# Split Responsibilities
+
+---
+
+## Modal Provider
+
+Handles:
+
+- orchestration
+- global state
+
+---
+
+## Modal Renderer
+
+Handles:
+
+- portal rendering
+
+---
+
+## Modal Component
+
+Handles:
+
+- UI structure
+
+---
+
+## Accessibility Layer
+
+Handles:
+
+- focus management
+- keyboard handling
+
+---
+
+## Animation Layer
+
+Handles:
+
+- transitions
+- enter/exit lifecycle
+
+This separation is strong architect-level thinking.
+
+---
+
+# Real Production Concerns
+
+Senior candidates should discuss:
+
+- modal stacking
+- focus management
+- animation timing
+- lazy-loaded modal content
+- scroll locking
+- mobile responsiveness
+- SSR compatibility
+- escape key conflicts
+- analytics tracking
+- memory cleanup
+
+---
+
+# Common Mistakes Weak Candidates Make
+
+---
+
+# Mistake 1
+
+No portal usage.
+
+---
+
+# Mistake 2
+
+No cleanup of listeners.
+
+---
+
+# Mistake 3
+
+Modal closes on internal click.
+
+---
+
+# Mistake 4
+
+No keyboard support.
+
+---
+
+# Mistake 5
+
+Hardcoded modal implementation.
+
+---
+
+# What Makes This a Strong Senior-Level Answer
+
+Strong candidates:
+
+- deeply understand portals
+- discuss layering problems
+- discuss accessibility
+- separate concerns properly
+- think globally about UI systems
+- discuss architecture scalability
+
+Weak candidates:
+
+- only show popup
+- ignore cleanup
+- ignore accessibility
+- ignore prop drilling
+- ignore DOM hierarchy issues
