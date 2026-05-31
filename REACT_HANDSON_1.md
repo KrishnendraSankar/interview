@@ -4252,3 +4252,1030 @@ For scalable applications:
 - use specialized state-management solutions when appropriate
 
 Understanding Context rendering behavior is critical for Senior React and Frontend Architect interviews.
+
+# React Hands-on Interview Question 11
+
+# Why Does This Component Enter an Infinite `useEffect` Loop?
+
+---
+
+# Interview Question
+
+Analyze the following React component and explain:
+
+1. Why does the component continuously re-render?
+2. What is wrong with the dependency array?
+3. Why does React think the dependency changes every render?
+4. What is the correct way to fix the issue?
+
+```jsx
+import React, { useEffect, useState } from "react";
+
+function SearchPage() {
+  const [query, setQuery] = useState("react");
+
+  const [results, setResults] = useState([]);
+
+  const searchParams = {
+    query,
+    limit: 10,
+  };
+
+  useEffect(() => {
+    console.log("Fetching Data...");
+
+    setResults(["Result 1", "Result 2"]);
+  }, [searchParams]);
+
+  return (
+    <div>
+      <input value={query} onChange={(e) => setQuery(e.target.value)} />
+
+      {results.map((item) => (
+        <p key={item}>{item}</p>
+      ))}
+    </div>
+  );
+}
+
+export default SearchPage;
+```
+
+---
+
+# Answer
+
+# What is the Problem?
+
+The application enters an infinite render loop.
+
+Console output:
+
+```txt
+Fetching Data...
+Fetching Data...
+Fetching Data...
+Fetching Data...
+...
+```
+
+The effect never stops executing.
+
+---
+
+# Why Does This Happen?
+
+The problem is this dependency:
+
+```jsx
+[searchParams];
+```
+
+React compares dependencies using reference equality.
+
+However:
+
+```jsx
+const searchParams = {
+  query,
+  limit: 10,
+};
+```
+
+creates a new object every render.
+
+---
+
+# Understanding the Root Cause
+
+Every render creates:
+
+```jsx
+{
+  query,
+  limit: 10
+}
+```
+
+Even though the values are identical:
+
+```js
+{
+  query: "react",
+  limit: 10
+}
+```
+
+the object reference is different.
+
+---
+
+# Example
+
+```js
+const obj1 = {
+  query: "react",
+};
+
+const obj2 = {
+  query: "react",
+};
+
+console.log(obj1 === obj2);
+```
+
+Output:
+
+```txt
+false
+```
+
+Objects are compared by reference.
+
+---
+
+# Step-by-Step Execution Flow
+
+---
+
+## Initial Render
+
+React creates:
+
+```jsx
+searchParams;
+```
+
+Reference:
+
+```js
+searchParams_1;
+```
+
+Effect executes.
+
+---
+
+## Effect Updates State
+
+```jsx
+setResults(["Result 1", "Result 2"]);
+```
+
+State changes.
+
+React schedules a re-render.
+
+---
+
+## Component Re-renders
+
+New object created:
+
+```jsx
+const searchParams = {
+  query,
+  limit: 10,
+};
+```
+
+Reference:
+
+```js
+searchParams_2;
+```
+
+---
+
+## Dependency Comparison
+
+React compares:
+
+```js
+searchParams_1 === searchParams_2;
+```
+
+Result:
+
+```txt
+false
+```
+
+React believes dependency changed.
+
+Effect executes again.
+
+---
+
+## Effect Updates State Again
+
+```jsx
+setResults(...)
+```
+
+Another re-render occurs.
+
+The cycle repeats forever.
+
+---
+
+# React Concepts Being Tested
+
+This question tests:
+
+- `useEffect`
+- Dependency arrays
+- Reference equality
+- Infinite render loops
+- Object identity
+- React rendering lifecycle
+- Memoization
+
+This is one of the most frequently asked React hooks interview questions.
+
+---
+
+# Why Does State Update Matter?
+
+This line:
+
+```jsx
+setResults(...)
+```
+
+causes a re-render.
+
+If the effect only logged something:
+
+```jsx
+console.log(...)
+```
+
+there would be no infinite loop.
+
+The loop exists because:
+
+```txt
+Effect → State Update → Re-render → Dependency Change → Effect
+```
+
+creates a circular chain.
+
+---
+
+# Correct Solution #1 (Recommended)
+
+Use primitive dependencies.
+
+```jsx
+useEffect(() => {
+  console.log("Fetching Data...");
+
+  setResults(["Result 1", "Result 2"]);
+}, [query]);
+```
+
+---
+
+# Why This Works
+
+Primitives are compared by value.
+
+Example:
+
+```js
+"react" === "react";
+```
+
+Result:
+
+```txt
+true
+```
+
+The effect runs only when the query changes.
+
+---
+
+# Correct Solution #2 (Memoize the Object)
+
+```jsx
+const searchParams = useMemo(
+  () => ({
+    query,
+    limit: 10,
+  }),
+  [query],
+);
+```
+
+Effect:
+
+```jsx
+useEffect(() => {
+  ...
+}, [searchParams]);
+```
+
+---
+
+# Why This Works
+
+`useMemo` stabilizes the object reference.
+
+React reuses the same object until:
+
+```jsx
+query;
+```
+
+changes.
+
+Dependency comparison succeeds.
+
+---
+
+# Corrected Version
+
+```jsx
+import React, { useEffect, useMemo, useState } from "react";
+
+function SearchPage() {
+  const [query, setQuery] = useState("react");
+
+  const [results, setResults] = useState([]);
+
+  const searchParams = useMemo(
+    () => ({
+      query,
+      limit: 10,
+    }),
+    [query],
+  );
+
+  useEffect(() => {
+    console.log("Fetching Data...");
+
+    setResults(["Result 1", "Result 2"]);
+  }, [searchParams]);
+
+  return (
+    <div>
+      <input value={query} onChange={(e) => setQuery(e.target.value)} />
+
+      {results.map((item) => (
+        <p key={item}>{item}</p>
+      ))}
+    </div>
+  );
+}
+```
+
+---
+
+# Important Interview Discussion Points
+
+---
+
+# Why Doesn't React Deep Compare Dependencies?
+
+Deep comparison would require:
+
+```js
+{
+  query,
+  limit,
+  filters,
+  sort,
+  pagination,
+  ...
+}
+```
+
+to be traversed recursively.
+
+This would be expensive and unpredictable.
+
+React chooses:
+
+```txt
+Fast Shallow Comparison
+```
+
+instead.
+
+---
+
+# Common Mistake #1
+
+```jsx
+useEffect(() => {
+  ...
+}, [{}]);
+```
+
+New object every render.
+
+Effect always runs.
+
+---
+
+# Common Mistake #2
+
+```jsx
+useEffect(() => {
+  ...
+}, [[]]);
+```
+
+New array every render.
+
+Effect always runs.
+
+---
+
+# Common Mistake #3
+
+```jsx
+useEffect(() => {
+  ...
+}, [() => {}]);
+```
+
+New function every render.
+
+Effect always runs.
+
+---
+
+# Real-world Scenarios
+
+This issue commonly appears in:
+
+- Search pages
+- Dashboard filters
+- API request parameters
+- Query builders
+- Analytics screens
+- Reporting applications
+
+---
+
+# Senior-Level Follow-up Question
+
+Interviewers often ask:
+
+> What is the relationship between `useMemo` and `useEffect` dependencies?
+
+Expected answer:
+
+- `useEffect` depends on stable references.
+- `useMemo` can provide stable references.
+- Memoization prevents unnecessary effect execution.
+- Memoization does not improve correctness by itself, but helps maintain dependency stability.
+
+---
+
+# Another Optimization
+
+Instead of:
+
+```jsx
+const params = {
+  query,
+  limit,
+};
+```
+
+often use:
+
+```jsx
+[query, limit];
+```
+
+directly in dependencies.
+
+Primitive dependencies are simpler and safer.
+
+---
+
+# Key Takeaway
+
+React dependency arrays use shallow reference comparison.
+
+Objects, arrays, and functions created inside components receive new references every render.
+
+When such unstable references are included in dependency arrays, effects may execute repeatedly and can even create infinite render loops.
+
+Always prefer stable references or primitive dependencies whenever possible.
+
+# React Hands-on Interview Question 12
+
+# Why Does the Child Component's State Reset Unexpectedly?
+
+---
+
+# Interview Question
+
+Analyze the following React component and explain:
+
+1. Why does the input value disappear when toggling?
+2. Why is React resetting the component state?
+3. What role does the `key` prop play here?
+4. How can this behavior be controlled intentionally?
+
+```jsx
+import React, { useState } from "react";
+
+function UserForm() {
+  const [name, setName] = useState("");
+
+  return (
+    <div>
+      <input value={name} onChange={(e) => setName(e.target.value)} />
+
+      <p>Name: {name}</p>
+    </div>
+  );
+}
+
+function App() {
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  return (
+    <div>
+      <button onClick={() => setIsAdmin(!isAdmin)}>Toggle Role</button>
+
+      {isAdmin ? <UserForm key="admin" /> : <UserForm key="user" />}
+    </div>
+  );
+}
+
+export default App;
+```
+
+---
+
+# Answer
+
+# What is the Problem?
+
+Suppose the user:
+
+1. Types:
+
+```txt
+John
+```
+
+into the input.
+
+2. Clicks:
+
+```txt
+Toggle Role
+```
+
+The input becomes empty again.
+
+The component state resets unexpectedly.
+
+---
+
+# Why Does This Happen?
+
+The issue is caused by different keys:
+
+```jsx
+<UserForm key="admin" />
+```
+
+and
+
+```jsx
+<UserForm key="user" />
+```
+
+React treats these as completely different component instances.
+
+---
+
+# Understanding Component Identity
+
+React uses:
+
+```txt
+Component Type + Key
+```
+
+to determine identity.
+
+React internally sees:
+
+```jsx
+<UserForm key="admin" />
+```
+
+and
+
+```jsx
+<UserForm key="user" />
+```
+
+as different components.
+
+---
+
+# Step-by-Step Execution Flow
+
+---
+
+## Initial Render
+
+React mounts:
+
+```jsx
+<UserForm key="user" />
+```
+
+State:
+
+```jsx
+name = "";
+```
+
+---
+
+## User Types
+
+```txt
+John
+```
+
+State becomes:
+
+```jsx
+name = "John";
+```
+
+---
+
+## Toggle Button Clicked
+
+React renders:
+
+```jsx
+<UserForm key="admin" />
+```
+
+instead.
+
+---
+
+## React Comparison
+
+Previous:
+
+```jsx
+<UserForm key="user" />
+```
+
+Current:
+
+```jsx
+<UserForm key="admin" />
+```
+
+Keys differ.
+
+React concludes:
+
+```txt
+Old Component Removed
+New Component Added
+```
+
+---
+
+## Result
+
+React:
+
+1. Unmounts old component
+2. Destroys its state
+3. Mounts a fresh component
+
+New state:
+
+```jsx
+name = "";
+```
+
+Input becomes empty.
+
+---
+
+# React Concepts Being Tested
+
+This question tests:
+
+- React reconciliation
+- Component identity
+- Key prop behavior
+- Mount vs re-render
+- State preservation
+- State reset mechanisms
+
+This is a very common Senior React interview topic.
+
+---
+
+# Why Does React Reset the State?
+
+State belongs to a component instance.
+
+When React removes a component:
+
+```txt
+Component Destroyed
+```
+
+its state is destroyed too.
+
+When React creates a new component:
+
+```txt
+New Component Created
+```
+
+state starts fresh.
+
+---
+
+# Understanding Re-render vs Remount
+
+This interview question heavily tests this distinction.
+
+---
+
+# Re-render
+
+Same component instance.
+
+React updates:
+
+```txt
+Props
+State
+UI
+```
+
+State is preserved.
+
+Example:
+
+```jsx
+<UserForm />
+```
+
+re-rendering with different props.
+
+---
+
+# Remount
+
+Different component instance.
+
+React:
+
+```txt
+Unmount Old
+Mount New
+```
+
+State is lost.
+
+Example:
+
+```jsx
+<UserForm key="1" />
+<UserForm key="2" />
+```
+
+---
+
+# How to Preserve State?
+
+Remove the keys.
+
+```jsx
+{
+  isAdmin ? <UserForm /> : <UserForm />;
+}
+```
+
+Now React sees:
+
+```txt
+Same Component Type
+Same Position
+Same Identity
+```
+
+State remains intact.
+
+---
+
+# Example
+
+User enters:
+
+```txt
+John
+```
+
+Toggle role.
+
+Input still shows:
+
+```txt
+John
+```
+
+because React reused the same component instance.
+
+---
+
+# When Would You Intentionally Use Keys?
+
+Sometimes resetting state is desired.
+
+Example:
+
+---
+
+## Reset Form on User Change
+
+```jsx
+<UserForm key={userId} />
+```
+
+When user changes:
+
+```txt
+userId = 1 → userId = 2
+```
+
+React remounts the form.
+
+All form state resets automatically.
+
+---
+
+# Real-world Example
+
+Imagine:
+
+```txt
+User A Profile Form
+```
+
+Switching to:
+
+```txt
+User B Profile Form
+```
+
+You usually want:
+
+- form cleared
+- validation reset
+- fresh component state
+
+Using keys is a clean solution.
+
+---
+
+# Important Interview Discussion Points
+
+---
+
+# What Determines State Preservation?
+
+React preserves state when:
+
+1. Component type remains same
+2. Position remains same
+3. Key remains same
+
+If any of these change:
+
+```txt
+State May Reset
+```
+
+---
+
+# Does Changing Props Reset State?
+
+No.
+
+Example:
+
+```jsx
+<UserForm role="admin" />
+```
+
+to
+
+```jsx
+<UserForm role="user" />
+```
+
+causes:
+
+```txt
+Re-render
+```
+
+not remount.
+
+State remains.
+
+---
+
+# Common Developer Mistake
+
+Developers often use:
+
+```jsx
+key={Math.random()}
+```
+
+This generates a new key every render.
+
+Result:
+
+```txt
+Remount
+Remount
+Remount
+```
+
+State is constantly destroyed.
+
+Performance becomes terrible.
+
+---
+
+# Real-world Scenarios
+
+This concept appears frequently in:
+
+- Forms
+- Multi-step wizards
+- Route transitions
+- Tab systems
+- Modal dialogs
+- Profile pages
+- Dashboard widgets
+
+---
+
+# Senior-Level Follow-up Question
+
+Interviewers often ask:
+
+> How does React decide whether to preserve or reset state?
+
+Expected answer:
+
+React uses:
+
+```txt
+Component Type
+Position in Tree
+Key
+```
+
+to determine identity.
+
+If identity remains the same:
+
+- state is preserved
+
+If identity changes:
+
+- state is reset
+
+---
+
+# Key Takeaway
+
+React state is tied to component identity.
+
+Changing a component's `key` creates a new identity, causing React to unmount the old component and mount a new one.
+
+This destroys existing state and creates fresh state.
+
+Understanding how keys influence reconciliation is critical for building predictable React applications and is frequently tested in Senior Frontend interviews.
