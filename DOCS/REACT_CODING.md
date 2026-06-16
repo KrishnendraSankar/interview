@@ -3871,3 +3871,2379 @@ This question evaluates:
 > Identify stale closures, prevent duplicate requests, discuss IntersectionObserver, request cancellation, virtualization, and scalability concerns.
 
 This is a highly realistic enterprise React problem commonly found in e-commerce sites, streaming platforms, analytics dashboards, admin portals, and social media applications.
+
+# React Hands-on Coding Interview Question #7
+
+# Build a Dynamic Filter Panel and Fix the useEffect Infinite API Call Bug
+
+## Interview Question
+
+You are building a product listing page for an e-commerce application.
+
+Users can filter products by:
+
+- Category
+- Brand
+- Price Range
+
+Whenever filters change, products should be reloaded from the server.
+
+A developer implemented the following solution:
+
+```jsx
+import { useEffect, useState } from "react";
+
+export default function ProductPage() {
+  const [products, setProducts] = useState([]);
+
+  const [filters, setFilters] = useState({
+    category: "",
+    brand: "",
+  });
+
+  const fetchProducts = async () => {
+    const response = await fetch(
+      `/api/products?category=${filters.category}&brand=${filters.brand}`,
+    );
+
+    const data = await response.json();
+
+    setProducts(data);
+  };
+
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
+
+  return (
+    <div>
+      <select
+        onChange={(e) =>
+          setFilters({
+            ...filters,
+            category: e.target.value,
+          })
+        }
+      >
+        <option value="">All Categories</option>
+        <option value="mobile">Mobile</option>
+      </select>
+
+      <select
+        onChange={(e) =>
+          setFilters({
+            ...filters,
+            brand: e.target.value,
+          })
+        }
+      >
+        <option value="">All Brands</option>
+        <option value="apple">Apple</option>
+      </select>
+
+      {products.map((product) => (
+        <div key={product.id}>{product.name}</div>
+      ))}
+    </div>
+  );
+}
+```
+
+After deployment:
+
+- Backend API traffic spikes dramatically.
+- Users experience sluggish UI.
+- Monitoring shows the same API being called repeatedly.
+- Browser network tab shows hundreds of requests.
+
+---
+
+## Tasks
+
+1. Identify the bug.
+2. Explain why the API keeps firing.
+3. Fix the implementation.
+4. Explain React's dependency behavior.
+5. Discuss how this should be implemented in a production application.
+
+---
+
+# Answer
+
+# Root Cause
+
+The problem is caused by:
+
+```jsx
+useEffect(() => {
+  fetchProducts();
+}, [fetchProducts]);
+```
+
+Many developers assume:
+
+```text
+Effect runs only when filters change
+```
+
+However, that's not what React sees.
+
+---
+
+# Understanding the Problem
+
+Inside the component:
+
+```jsx
+const fetchProducts =
+  async () => {
+    ...
+  };
+```
+
+Every render creates a new function.
+
+Render #1:
+
+```js
+fetchProductsA;
+```
+
+Render #2:
+
+```js
+fetchProductsB;
+```
+
+Render #3:
+
+```js
+fetchProductsC;
+```
+
+Although the code looks identical:
+
+```js
+fetchProductsA !== fetchProductsB;
+```
+
+because functions are compared by reference.
+
+---
+
+# What React Sees
+
+Initial render:
+
+```jsx
+useEffect(..., [
+  fetchProductsA
+]);
+```
+
+Effect runs.
+
+Inside effect:
+
+```jsx
+setProducts(data);
+```
+
+causes:
+
+```text
+Component Re-render
+```
+
+Now:
+
+```jsx
+useEffect(..., [
+  fetchProductsB
+]);
+```
+
+React detects:
+
+```js
+fetchProductsA !== fetchProductsB;
+```
+
+Dependency changed.
+
+Effect runs again.
+
+Effect updates state again.
+
+Component re-renders again.
+
+New function created again.
+
+The cycle continues.
+
+---
+
+# Infinite Loop Flow
+
+```text
+Render
+↓
+New fetchProducts()
+↓
+Effect Runs
+↓
+API Call
+↓
+setProducts()
+↓
+Render
+↓
+New fetchProducts()
+↓
+Effect Runs Again
+↓
+Repeat Forever
+```
+
+---
+
+# Fix #1 (Recommended)
+
+Move the API call directly into the effect.
+
+```jsx
+import { useEffect, useState } from "react";
+
+export default function ProductPage() {
+  const [products, setProducts] = useState([]);
+
+  const [filters, setFilters] = useState({
+    category: "",
+    brand: "",
+  });
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      const response = await fetch(
+        `/api/products?category=${filters.category}&brand=${filters.brand}`,
+      );
+
+      const data = await response.json();
+
+      setProducts(data);
+    };
+
+    fetchProducts();
+  }, [filters]);
+
+  return <div>{/* UI */}</div>;
+}
+```
+
+---
+
+# Why This Works
+
+Now React tracks:
+
+```jsx
+[filters];
+```
+
+instead of:
+
+```jsx
+[fetchProducts];
+```
+
+Effect runs only when:
+
+```text
+Category Changes
+```
+
+or
+
+```text
+Brand Changes
+```
+
+which matches the business requirement.
+
+---
+
+# Fix #2 (Alternative)
+
+Use:
+
+```jsx
+useCallback();
+```
+
+to stabilize the function reference.
+
+```jsx
+const fetchProducts =
+  useCallback(async () => {
+    ...
+  }, [filters]);
+```
+
+Then:
+
+```jsx
+useEffect(() => {
+  fetchProducts();
+}, [fetchProducts]);
+```
+
+works correctly.
+
+---
+
+# Which Solution Is Better?
+
+For this case:
+
+```jsx
+useEffect(() => {
+  ...
+}, [filters]);
+```
+
+is preferred.
+
+Reason:
+
+```text
+Effect Exists Only For Data Fetching
+```
+
+Creating a separate callback adds unnecessary complexity.
+
+---
+
+# Hidden Bug #2
+
+This code:
+
+```jsx
+setFilters({
+  ...filters,
+  category: e.target.value,
+});
+```
+
+can suffer from stale state issues.
+
+Imagine:
+
+```text
+Category Changes
+Brand Changes
+```
+
+very quickly.
+
+Safer implementation:
+
+```jsx
+setFilters((previousFilters) => ({
+  ...previousFilters,
+  category: e.target.value,
+}));
+```
+
+Similarly:
+
+```jsx
+setFilters((previousFilters) => ({
+  ...previousFilters,
+  brand: e.target.value,
+}));
+```
+
+Functional updates eliminate stale state risks.
+
+---
+
+# Hidden Bug #3
+
+Changing filters quickly:
+
+```text
+Apple
+↓
+Samsung
+↓
+Google
+```
+
+creates:
+
+```text
+Request A
+Request B
+Request C
+```
+
+Responses may arrive out of order.
+
+Example:
+
+```text
+Request C Returns
+↓
+Correct UI
+
+Request A Returns Later
+↓
+Old Data Overwrites UI
+```
+
+Race condition.
+
+---
+
+# Production Solution
+
+Use:
+
+```jsx
+AbortController;
+```
+
+to cancel previous requests.
+
+Example:
+
+```jsx
+const controller = new AbortController();
+
+fetch(url, {
+  signal: controller.signal,
+});
+```
+
+Cleanup:
+
+```jsx
+return () => {
+  controller.abort();
+};
+```
+
+---
+
+# Enterprise-Level Solution
+
+Most production applications use:
+
+```text
+TanStack Query
+```
+
+or
+
+```text
+SWR
+```
+
+instead of managing API state manually.
+
+Benefits:
+
+- Request deduplication
+- Request cancellation
+- Caching
+- Retry handling
+- Background refresh
+- Error states
+- Loading states
+
+---
+
+# Example Using React Query
+
+```jsx
+const { data, isLoading } = useQuery({
+  queryKey: ["products", filters],
+  queryFn: fetchProducts,
+});
+```
+
+Benefits:
+
+```text
+Less Code
+Better Performance
+Better Reliability
+```
+
+---
+
+# Common Interview Follow-up Questions
+
+## Why Does React Compare Dependencies by Reference?
+
+Because deep comparison is expensive.
+
+Example:
+
+```js
+oldObject === newObject;
+```
+
+is:
+
+```text
+O(1)
+```
+
+Fast.
+
+Deep comparison:
+
+```js
+compare all properties
+```
+
+is:
+
+```text
+O(n)
+```
+
+Slow.
+
+---
+
+## When Should useCallback Be Used?
+
+Good use cases:
+
+- Stable callbacks for memoized children
+- Expensive function recreation
+- Dependency stabilization
+
+Bad use cases:
+
+```jsx
+useCallback(() => {
+  console.log("clicked");
+}, []);
+```
+
+everywhere.
+
+Overusing useCallback adds complexity without measurable benefit.
+
+---
+
+# What Interviewers Are Evaluating
+
+This question evaluates:
+
+- useEffect dependencies
+- Referential equality
+- Infinite render loops
+- Function identity
+- useCallback
+- Async data fetching
+- Race conditions
+- Production-grade API architecture
+
+### Junior-Level Answer
+
+> The effect is causing repeated API calls.
+
+---
+
+### Mid-Level Answer
+
+> fetchProducts changes on every render because functions are recreated.
+
+---
+
+### Senior-Level Answer
+
+> The dependency array contains an unstable function reference. React sees a new dependency every render, causing an effect loop. A production solution should also address race conditions, request cancellation, caching, and query management.
+
+This is one of the most common React bugs found in dashboards, filter panels, reporting screens, analytics applications, and e-commerce systems.
+
+# React Hands-on Coding Interview Question #8
+
+# Build a Reusable Data Grid and Fix the Sorting Bug
+
+## Interview Question
+
+You are building a reusable Data Grid component used across multiple enterprise applications.
+
+Requirements:
+
+- Display a list of users.
+- Sort by clicking a column header.
+- Toggle between ascending and descending order.
+- Preserve the original data.
+- Support future features like filtering and pagination.
+
+A developer implemented the following solution:
+
+```jsx
+import { useState } from "react";
+
+const USERS = [
+  { id: 1, name: "John", age: 35 },
+  { id: 2, name: "Jane", age: 28 },
+  { id: 3, name: "Bob", age: 42 },
+];
+
+export default function UserGrid() {
+  const [users, setUsers] = useState(USERS);
+
+  const handleSort = () => {
+    users.sort((a, b) => a.age - b.age);
+
+    setUsers(users);
+  };
+
+  return (
+    <>
+      <button onClick={handleSort}>Sort By Age</button>
+
+      {users.map((user) => (
+        <div key={user.id}>
+          {user.name} - {user.age}
+        </div>
+      ))}
+    </>
+  );
+}
+```
+
+Users report:
+
+- Sorting sometimes works.
+- Sorting sometimes doesn't update the UI.
+- Original data gets modified unexpectedly.
+- Future filters produce strange results.
+
+---
+
+## Tasks
+
+1. Identify all bugs.
+2. Explain why React sometimes doesn't re-render.
+3. Fix the implementation.
+4. Explain why Array.sort() is dangerous here.
+5. Design a scalable solution for enterprise applications.
+
+---
+
+# Answer
+
+# Root Cause
+
+The primary bug is:
+
+```jsx
+users.sort((a, b) => a.age - b.age);
+```
+
+Many developers assume:
+
+```text
+sort()
+↓
+returns a new array
+```
+
+However:
+
+```text
+Array.sort()
+```
+
+mutates the existing array.
+
+This is one of the most common bugs in React applications.
+
+---
+
+# What's Actually Happening?
+
+Initial state:
+
+```js
+[
+  { id: 1, age: 35 },
+  { id: 2, age: 28 },
+  { id: 3, age: 42 },
+];
+```
+
+React stores:
+
+```js
+Reference A
+```
+
+After:
+
+```jsx
+users.sort(...)
+```
+
+the contents change:
+
+```js
+[
+  { id: 2, age: 28 },
+  { id: 1, age: 35 },
+  { id: 3, age: 42 },
+];
+```
+
+But the array reference remains:
+
+```js
+Reference A
+```
+
+The array has changed.
+
+The reference has not.
+
+---
+
+# Why React May Skip Rendering
+
+After sorting:
+
+```jsx
+setUsers(users);
+```
+
+React compares:
+
+```js
+oldUsers === users;
+```
+
+Result:
+
+```js
+true;
+```
+
+because it is the same array.
+
+React may decide:
+
+```text
+No State Change
+```
+
+and skip rendering.
+
+---
+
+# Hidden Bug #2
+
+The original source data is also mutated.
+
+```jsx
+const USERS = [...]
+```
+
+and
+
+```jsx
+const [users, setUsers] = useState(USERS);
+```
+
+Both variables reference the same objects.
+
+When:
+
+```jsx
+users.sort(...)
+```
+
+executes,
+
+```jsx
+USERS;
+```
+
+is also modified.
+
+This causes unexpected behavior later.
+
+Example:
+
+```jsx
+Reset Filters
+```
+
+might no longer restore the original order.
+
+---
+
+# Correct Solution
+
+Always create a new array before sorting.
+
+```jsx
+import { useState } from "react";
+
+const USERS = [
+  { id: 1, name: "John", age: 35 },
+  { id: 2, name: "Jane", age: 28 },
+  { id: 3, name: "Bob", age: 42 },
+];
+
+export default function UserGrid() {
+  const [users, setUsers] = useState(USERS);
+
+  const handleSort = () => {
+    const sortedUsers = [...users].sort((a, b) => a.age - b.age);
+
+    setUsers(sortedUsers);
+  };
+
+  return (
+    <>
+      <button onClick={handleSort}>Sort By Age</button>
+
+      {users.map((user) => (
+        <div key={user.id}>
+          {user.name} - {user.age}
+        </div>
+      ))}
+    </>
+  );
+}
+```
+
+---
+
+# Why This Works
+
+This line:
+
+```jsx
+[...users];
+```
+
+creates a new array.
+
+React now sees:
+
+```js
+oldArray !== newArray;
+```
+
+which guarantees a re-render.
+
+The original data remains untouched.
+
+---
+
+# Enterprise Requirement: Toggle Sorting
+
+Most grids require:
+
+```text
+Ascending
+↓
+Descending
+↓
+Ascending
+```
+
+A common implementation:
+
+```jsx
+const [sortDirection, setSortDirection] = useState("asc");
+```
+
+```jsx
+const handleSort = () => {
+  const nextDirection = sortDirection === "asc" ? "desc" : "asc";
+
+  setSortDirection(nextDirection);
+
+  const sortedUsers = [...users].sort((a, b) =>
+    nextDirection === "asc" ? a.age - b.age : b.age - a.age,
+  );
+
+  setUsers(sortedUsers);
+};
+```
+
+---
+
+# Better Enterprise Architecture
+
+A Senior Engineer should identify another issue.
+
+Current state:
+
+```jsx
+users;
+```
+
+contains:
+
+```text
+Data
++
+Sorting Result
+```
+
+mixed together.
+
+This becomes difficult when adding:
+
+- Filtering
+- Search
+- Pagination
+- Grouping
+
+---
+
+# Better Approach
+
+Keep:
+
+```jsx
+originalUsers;
+```
+
+unchanged.
+
+Store:
+
+```jsx
+sortDirection;
+```
+
+separately.
+
+Derive the visible data.
+
+Example:
+
+```jsx
+const sortedUsers =
+  useMemo(() => {
+    return [...users].sort(...);
+  }, [
+    users,
+    sortDirection,
+  ]);
+```
+
+Rendering:
+
+```jsx
+sortedUsers.map(...)
+```
+
+instead of mutating state.
+
+---
+
+# Why Derived State Is Better
+
+Bad:
+
+```text
+API Data
+↓
+Store Sorted Version
+↓
+Store Filtered Version
+↓
+Store Search Result
+```
+
+Multiple copies of data.
+
+High complexity.
+
+---
+
+Good:
+
+```text
+API Data
+↓
+Single Source Of Truth
+↓
+Apply Filters
+↓
+Apply Sorting
+↓
+Render
+```
+
+Predictable behavior.
+
+---
+
+# Hidden Performance Problem
+
+Imagine:
+
+```text
+100,000 Rows
+```
+
+Sorting on every render becomes expensive.
+
+A candidate should discuss:
+
+```jsx
+useMemo();
+```
+
+for expensive calculations.
+
+Example:
+
+```jsx
+const sortedUsers =
+  useMemo(() => {
+    return [...users].sort(...);
+  }, [
+    users,
+    sortDirection,
+  ]);
+```
+
+This avoids unnecessary sorting.
+
+---
+
+# Common Interview Follow-up Questions
+
+## Which Array Methods Mutate Data?
+
+Mutating methods:
+
+```jsx
+sort();
+reverse();
+splice();
+push();
+pop();
+shift();
+unshift();
+```
+
+---
+
+## Which Methods Return New Arrays?
+
+Safe methods:
+
+```jsx
+map();
+filter();
+slice();
+concat();
+flatMap();
+```
+
+These are commonly used in React.
+
+---
+
+## Why Is Mutation Dangerous?
+
+Because React relies heavily on:
+
+```text
+Reference Equality
+```
+
+Example:
+
+```js
+oldArray === newArray;
+```
+
+Fast comparison.
+
+Mutation breaks this model.
+
+---
+
+# Real Enterprise Scenario
+
+Imagine a Data Grid supporting:
+
+- Sorting
+- Filtering
+- Search
+- Pagination
+- Column Visibility
+- Row Selection
+
+Directly mutating state can create:
+
+```text
+Random UI Bugs
+Incorrect Filters
+Broken Pagination
+Lost Selection State
+```
+
+which are extremely difficult to debug.
+
+---
+
+# What Interviewers Are Evaluating
+
+This question evaluates:
+
+- State immutability
+- Array mutation pitfalls
+- React rendering behavior
+- Sorting implementation
+- Derived state design
+- useMemo
+- Enterprise Data Grid architecture
+
+### Junior-Level Answer
+
+> sort() mutates the array.
+
+---
+
+### Mid-Level Answer
+
+> Create a copy before sorting.
+
+---
+
+### Senior-Level Answer
+
+> Sorting should not mutate state. The grid should maintain a single source of truth and derive sorted/filtered data using memoized computations. This prevents state synchronization problems and scales better for enterprise applications.
+
+This is a very common React interview question because array mutation bugs frequently appear in admin portals, reporting dashboards, CRM systems, analytics applications, and reusable Data Grid components.
+
+# React Hands-on Coding Interview Question #9
+
+# Build a Dynamic Form Renderer and Fix the State Synchronization Bug
+
+## Interview Question
+
+You are building a reusable Dynamic Form Renderer used by multiple teams.
+
+The backend sends a JSON schema and the frontend renders the form dynamically.
+
+Requirements:
+
+- Render fields from configuration.
+- Support text, email, and number fields.
+- Maintain form state.
+- Update values when the user types.
+- Submit all form data.
+
+A developer implemented the following solution:
+
+```jsx
+import { useState } from "react";
+
+const formConfig = [
+  {
+    name: "firstName",
+    label: "First Name",
+    type: "text",
+  },
+  {
+    name: "email",
+    label: "Email",
+    type: "email",
+  },
+];
+
+export default function DynamicForm() {
+  const [formData, setFormData] = useState({});
+
+  const handleChange = (name, value) => {
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
+  return (
+    <>
+      {formConfig.map((field) => (
+        <div key={field.name}>
+          <label>{field.label}</label>
+
+          <input
+            type={field.type}
+            value={formData[field.name] || ""}
+            onChange={(e) => handleChange(field.name, e.target.value)}
+          />
+        </div>
+      ))}
+
+      <pre>{JSON.stringify(formData, null, 2)}</pre>
+    </>
+  );
+}
+```
+
+During testing, QA reports:
+
+- Some values occasionally disappear.
+- Fast typing in multiple fields sometimes loses updates.
+- Future autosave implementation behaves inconsistently.
+
+---
+
+## Tasks
+
+1. Identify the bug.
+2. Explain why updates can be lost.
+3. Fix the implementation.
+4. Explain the React concept involved.
+5. Design a scalable solution for large enterprise forms.
+
+---
+
+# Answer
+
+# Root Cause
+
+At first glance, the implementation looks correct.
+
+```jsx
+setFormData({
+  ...formData,
+  [name]: value,
+});
+```
+
+Many developers write this pattern every day.
+
+However, this implementation can suffer from a **state synchronization problem**.
+
+---
+
+# Understanding the Problem
+
+Suppose the current state is:
+
+```js
+{
+  firstName: "John";
+}
+```
+
+Two updates occur almost simultaneously.
+
+Update A:
+
+```jsx
+handleChange("firstName", "Johnny");
+```
+
+Update B:
+
+```jsx
+handleChange("email", "john@test.com");
+```
+
+Both updates may capture the same version of:
+
+```jsx
+formData;
+```
+
+```js
+{
+  firstName: "John";
+}
+```
+
+---
+
+# What Can Happen?
+
+Update A produces:
+
+```js
+{
+  firstName: "Johnny";
+}
+```
+
+Update B produces:
+
+```js
+{
+  firstName: "John",
+  email: "john@test.com"
+}
+```
+
+Depending on scheduling:
+
+```text
+Update A
+↓
+Update B
+```
+
+can overwrite previous updates.
+
+Result:
+
+```js
+{
+  firstName: "John",
+  email: "john@test.com"
+}
+```
+
+The newer value:
+
+```text
+Johnny
+```
+
+is lost.
+
+---
+
+# Why This Happens
+
+React state updates are asynchronous.
+
+This code:
+
+```jsx
+setFormData({
+  ...formData,
+  [name]: value,
+});
+```
+
+uses the value captured when the render occurred.
+
+This is called:
+
+```text
+Stale State
+```
+
+or
+
+```text
+State Synchronization Problem
+```
+
+---
+
+# Correct Solution
+
+Use a functional state update.
+
+```jsx
+const handleChange = (name, value) => {
+  setFormData((previousFormData) => ({
+    ...previousFormData,
+    [name]: value,
+  }));
+};
+```
+
+---
+
+# Complete Fixed Version
+
+```jsx
+import { useState } from "react";
+
+const formConfig = [
+  {
+    name: "firstName",
+    label: "First Name",
+    type: "text",
+  },
+  {
+    name: "email",
+    label: "Email",
+    type: "email",
+  },
+];
+
+export default function DynamicForm() {
+  const [formData, setFormData] = useState({});
+
+  const handleChange = (name, value) => {
+    setFormData((previousFormData) => ({
+      ...previousFormData,
+      [name]: value,
+    }));
+  };
+
+  return (
+    <>
+      {formConfig.map((field) => (
+        <div key={field.name}>
+          <label>{field.label}</label>
+
+          <input
+            type={field.type}
+            value={formData[field.name] || ""}
+            onChange={(e) => handleChange(field.name, e.target.value)}
+          />
+        </div>
+      ))}
+    </>
+  );
+}
+```
+
+---
+
+# Why Functional Updates Fix the Problem
+
+Instead of:
+
+```jsx
+setFormData({
+  ...formData,
+  ...
+});
+```
+
+React executes:
+
+```jsx
+setFormData(
+  (previousFormData) => ({
+    ...
+  })
+);
+```
+
+React guarantees:
+
+```jsx
+previousFormData;
+```
+
+is the latest state.
+
+No updates are lost.
+
+---
+
+# Enterprise-Level Bug: Autosave
+
+Imagine:
+
+```text
+User Types
+↓
+API Autosave Triggered
+```
+
+Common implementation:
+
+```jsx
+useEffect(() => {
+  saveForm(formData);
+}, [formData]);
+```
+
+If state updates are lost:
+
+```text
+Incorrect Form Data
+↓
+Incorrect Save
+```
+
+which can result in:
+
+- Missing customer information
+- Incorrect orders
+- Lost business data
+
+---
+
+# Better Enterprise Architecture
+
+A Senior Engineer should identify another issue.
+
+Current structure:
+
+```jsx
+formData;
+```
+
+contains every field.
+
+For:
+
+```text
+5 Fields
+```
+
+this is fine.
+
+For:
+
+```text
+500 Fields
+```
+
+performance becomes important.
+
+---
+
+# Optimization #1: Memoized Field Components
+
+Bad:
+
+```text
+One Field Changes
+↓
+Entire Form Re-renders
+```
+
+Good:
+
+```jsx
+React.memo(Field);
+```
+
+Only changed fields re-render.
+
+---
+
+# Optimization #2: Field-Level State Management
+
+Large form libraries use:
+
+- React Hook Form
+- Final Form
+- Formik
+
+because they minimize re-renders.
+
+Example:
+
+```text
+Field A Changes
+↓
+Field A Re-renders
+```
+
+instead of:
+
+```text
+Entire Form Re-renders
+```
+
+---
+
+# Optimization #3: Validation Strategy
+
+Bad:
+
+```text
+Validate Entire Form
+On Every Keystroke
+```
+
+Expensive.
+
+Better:
+
+```text
+Validate Changed Field
+```
+
+or
+
+```text
+Validate On Blur
+```
+
+depending on requirements.
+
+---
+
+# Hidden Performance Problem
+
+Imagine:
+
+```text
+1000 Fields
+```
+
+This code:
+
+```jsx
+JSON.stringify(formData, null, 2);
+```
+
+becomes expensive.
+
+Similarly:
+
+```jsx
+{
+  ...previousFormData
+}
+```
+
+creates a new object every time.
+
+For very large forms:
+
+- Normalization
+- Field-level subscriptions
+- Dedicated form libraries
+
+become important.
+
+---
+
+# Common Interview Follow-up Questions
+
+## Why Not Store Every Field in useState?
+
+Example:
+
+```jsx
+const [firstName, setFirstName] = useState("");
+
+const [email, setEmail] = useState("");
+```
+
+For:
+
+```text
+2 Fields
+```
+
+Fine.
+
+For:
+
+```text
+200 Fields
+```
+
+Unmanageable.
+
+Dynamic forms require object-based state.
+
+---
+
+## When Should useReducer Be Used?
+
+Large forms often benefit from:
+
+```jsx
+useReducer();
+```
+
+because:
+
+- State updates become predictable.
+- Validation becomes easier.
+- Complex workflows are easier to manage.
+
+Example:
+
+```jsx
+dispatch({
+  type: "UPDATE_FIELD",
+  field: "email",
+  value: "john@test.com",
+});
+```
+
+---
+
+# Real Enterprise Scenario
+
+Dynamic forms are common in:
+
+- Insurance Applications
+- Banking Portals
+- CRM Systems
+- Healthcare Platforms
+- Workflow Builders
+- Survey Builders
+
+A small state synchronization bug can lead to:
+
+```text
+Lost Customer Data
+Invalid Forms
+Incorrect API Payloads
+Production Incidents
+```
+
+---
+
+# What Interviewers Are Evaluating
+
+This question evaluates:
+
+- Controlled Components
+- Dynamic Rendering
+- Functional State Updates
+- State Synchronization
+- Form Architecture
+- Performance Optimization
+- Enterprise Form Design
+
+### Junior-Level Answer
+
+> Use formData state.
+
+---
+
+### Mid-Level Answer
+
+> Use functional updates.
+
+---
+
+### Senior-Level Answer
+
+> Functional updates prevent stale state issues. Large forms should use field-level optimization, reducer patterns, or dedicated form libraries to avoid excessive re-renders and state management complexity.
+
+This is a highly realistic React problem because dynamic forms exist in almost every enterprise application and frequently become a source of performance issues and lost user data.
+
+# React Hands-on Coding Interview Question #10
+
+# Build a Multi-Step Form Wizard and Fix the Data Loss Bug
+
+## Interview Question
+
+You are building a multi-step user onboarding flow.
+
+Requirements:
+
+- Step 1: Personal Information
+- Step 2: Address Information
+- Step 3: Review & Submit
+- User can navigate forward and backward.
+- Data entered in previous steps must be preserved.
+- The final step should display all entered information.
+
+A developer implemented the following solution.
+
+## Step 1 Component
+
+```jsx
+function PersonalInfo({ onNext }) {
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+  });
+
+  return (
+    <>
+      <input
+        placeholder="First Name"
+        value={formData.firstName}
+        onChange={(e) =>
+          setFormData({
+            ...formData,
+            firstName: e.target.value,
+          })
+        }
+      />
+
+      <input
+        placeholder="Last Name"
+        value={formData.lastName}
+        onChange={(e) =>
+          setFormData({
+            ...formData,
+            lastName: e.target.value,
+          })
+        }
+      />
+
+      <button onClick={() => onNext(formData)}>Next</button>
+    </>
+  );
+}
+```
+
+---
+
+## Step 2 Component
+
+```jsx
+function AddressInfo({ onNext }) {
+  const [formData, setFormData] = useState({
+    city: "",
+    country: "",
+  });
+
+  return (
+    <>
+      <input
+        placeholder="City"
+        value={formData.city}
+        onChange={(e) =>
+          setFormData({
+            ...formData,
+            city: e.target.value,
+          })
+        }
+      />
+
+      <input
+        placeholder="Country"
+        value={formData.country}
+        onChange={(e) =>
+          setFormData({
+            ...formData,
+            country: e.target.value,
+          })
+        }
+      />
+
+      <button onClick={() => onNext(formData)}>Next</button>
+    </>
+  );
+}
+```
+
+---
+
+## Parent Component
+
+```jsx
+import { useState } from "react";
+
+export default function Wizard() {
+  const [step, setStep] = useState(1);
+
+  const [data, setData] = useState({});
+
+  const handleNext = (stepData) => {
+    setData(stepData);
+
+    setStep((previousStep) => previousStep + 1);
+  };
+
+  return (
+    <>
+      {step === 1 && <PersonalInfo onNext={handleNext} />}
+
+      {step === 2 && <AddressInfo onNext={handleNext} />}
+
+      {step === 3 && <pre>{JSON.stringify(data, null, 2)}</pre>}
+    </>
+  );
+}
+```
+
+---
+
+During testing QA reports:
+
+- Data from previous steps disappears.
+- Clicking Back resets previously entered values.
+- Review page only shows data from the last step.
+- Users complain that the form loses information.
+
+---
+
+## Tasks
+
+1. Identify the bug.
+2. Explain why data is being lost.
+3. Fix the implementation.
+4. Explain the architectural issue.
+5. Design a scalable solution for large onboarding flows.
+
+---
+
+# Answer
+
+# Root Cause
+
+The main bug is here:
+
+```jsx
+setData(stepData);
+```
+
+Every step replaces the entire form state.
+
+---
+
+## What Happens Internally
+
+### Step 1
+
+User enters:
+
+```js
+{
+  firstName: "John",
+  lastName: "Doe"
+}
+```
+
+State becomes:
+
+```js
+{
+  firstName: "John",
+  lastName: "Doe"
+}
+```
+
+---
+
+### Step 2
+
+User enters:
+
+```js
+{
+  city: "London",
+  country: "UK"
+}
+```
+
+Now:
+
+```jsx
+setData(stepData);
+```
+
+executes.
+
+State becomes:
+
+```js
+{
+  city: "London",
+  country: "UK"
+}
+```
+
+The previous information is lost.
+
+---
+
+# Why This Happens
+
+The application treats each step as:
+
+```text
+Replace Existing Data
+```
+
+instead of:
+
+```text
+Merge New Data
+Into Existing Data
+```
+
+The onboarding state should represent:
+
+```text
+Entire Form
+```
+
+not:
+
+```text
+Current Step Only
+```
+
+---
+
+# Secondary Architectural Problem
+
+Each step owns its own state.
+
+Example:
+
+```jsx
+const [formData, setFormData] =
+  useState(...)
+```
+
+inside:
+
+```jsx
+PersonalInfo;
+```
+
+and
+
+```jsx
+AddressInfo;
+```
+
+When a step unmounts:
+
+```text
+Step 1 Removed
+↓
+Local State Destroyed
+```
+
+When user navigates back:
+
+```text
+Step 1 Mounted Again
+↓
+Fresh State Created
+```
+
+Previously entered values disappear.
+
+---
+
+# Correct Solution
+
+The parent component should own all form state.
+
+This follows:
+
+```text
+Single Source Of Truth
+```
+
+architecture.
+
+---
+
+# Fixed Parent Component
+
+```jsx
+import { useState } from "react";
+
+export default function Wizard() {
+  const [step, setStep] = useState(1);
+
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    city: "",
+    country: "",
+  });
+
+  const handleNext = (stepData) => {
+    setFormData((previousFormData) => ({
+      ...previousFormData,
+      ...stepData,
+    }));
+
+    setStep((previousStep) => previousStep + 1);
+  };
+
+  return (
+    <>
+      {step === 1 && <PersonalInfo formData={formData} onNext={handleNext} />}
+
+      {step === 2 && <AddressInfo formData={formData} onNext={handleNext} />}
+
+      {step === 3 && <pre>{JSON.stringify(formData, null, 2)}</pre>}
+    </>
+  );
+}
+```
+
+---
+
+# Fixed Step 1
+
+```jsx
+function PersonalInfo({ formData, onNext }) {
+  const [localData, setLocalData] = useState({
+    firstName: formData.firstName,
+    lastName: formData.lastName,
+  });
+
+  return (
+    <>
+      <input
+        value={localData.firstName}
+        onChange={(e) =>
+          setLocalData({
+            ...localData,
+            firstName: e.target.value,
+          })
+        }
+      />
+
+      <button onClick={() => onNext(localData)}>Next</button>
+    </>
+  );
+}
+```
+
+---
+
+# Even Better Solution
+
+A Senior Engineer should challenge the previous implementation.
+
+The step component still creates:
+
+```jsx
+localData;
+```
+
+which duplicates state.
+
+A cleaner architecture:
+
+```text
+Parent Owns State
+↓
+Children Receive State
+↓
+Children Update Parent State
+```
+
+---
+
+## Example
+
+```jsx
+<input
+  value={formData.firstName}
+  onChange={(e) => updateField("firstName", e.target.value)}
+/>
+```
+
+Benefits:
+
+- No duplicated state
+- Easier validation
+- Easier autosave
+- Easier persistence
+- Easier debugging
+
+---
+
+# Enterprise-Level Problem
+
+Imagine:
+
+```text
+20 Step Onboarding
+```
+
+with:
+
+- Personal Information
+- Address
+- Employment
+- Tax Details
+- Documents
+- Preferences
+
+If each step manages local state:
+
+```text
+State Scattered Everywhere
+```
+
+Problems become:
+
+- Difficult validation
+- Difficult autosave
+- Difficult persistence
+- Difficult debugging
+
+---
+
+# Better Enterprise Architecture
+
+Use:
+
+```jsx
+useReducer();
+```
+
+instead of:
+
+```jsx
+useState();
+```
+
+---
+
+## Example
+
+```jsx
+dispatch({
+  type: "UPDATE_FIELD",
+  field: "firstName",
+  value: "John",
+});
+```
+
+Benefits:
+
+- Predictable updates
+- Easier testing
+- Better scalability
+
+---
+
+# Autosave Scenario
+
+Common enterprise requirement:
+
+```text
+Auto Save Every 30 Seconds
+```
+
+With centralized state:
+
+```jsx
+useEffect(() => {
+  saveDraft(formData);
+}, [formData]);
+```
+
+becomes straightforward.
+
+---
+
+# Persistence Scenario
+
+User refreshes page.
+
+Without persistence:
+
+```text
+All Data Lost
+```
+
+Common solution:
+
+```jsx
+localStorage;
+```
+
+or:
+
+```text
+Backend Draft API
+```
+
+---
+
+# Common Interview Follow-up Questions
+
+## Why Is This Called State Lifting?
+
+Because state moves from:
+
+```text
+Child Components
+```
+
+to:
+
+```text
+Common Parent Component
+```
+
+that owns the data.
+
+---
+
+## When Should Context Be Used?
+
+For:
+
+```text
+10+ Steps
+```
+
+passing props through many layers becomes difficult.
+
+Use:
+
+```jsx
+React Context
+```
+
+or:
+
+```text
+Redux Toolkit
+Zustand
+```
+
+depending on complexity.
+
+---
+
+## Why UseReducer Over useState?
+
+When:
+
+- Multiple fields exist.
+- State transitions become complex.
+- Validation rules grow.
+- Many actions modify state.
+
+Reducers improve maintainability.
+
+---
+
+# What Interviewers Are Evaluating
+
+This question evaluates:
+
+- State Lifting
+- Single Source Of Truth
+- Multi-Step Form Architecture
+- State Synchronization
+- Controlled Components
+- useReducer
+- Enterprise Form Design
+
+### Junior-Level Answer
+
+> Merge step data instead of replacing it.
+
+---
+
+### Mid-Level Answer
+
+> Lift state to the parent component.
+
+---
+
+### Senior-Level Answer
+
+> Multi-step forms should maintain a centralized source of truth. State should not be fragmented across steps because it complicates validation, autosave, persistence, and navigation. For large onboarding workflows, reducer-based architecture or a dedicated form state management solution is preferred.
+
+This is a very common enterprise React problem because onboarding flows, checkout flows, insurance forms, loan applications, and registration wizards frequently suffer from state ownership and data synchronization issues.

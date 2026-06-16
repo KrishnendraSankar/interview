@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useFetch } from "../hooks/useFetch";
+import Modal from "./Modal";
 
 const DataTable = () => {
   const [data, setData] = useState([]);
@@ -12,11 +13,14 @@ const DataTable = () => {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [isOpen, setIsOpen] = useState(false);
   const {
     data: fetchedData,
-    loading: fetchLoading,
+    loading: fetchedLoading,
     error,
+    refetch,
   } = useFetch("https://jsonplaceholder.typicode.com/users");
+
   useEffect(() => {
     const safeData = Array.isArray(fetchedData) ? fetchedData : [];
     setData(safeData);
@@ -177,6 +181,12 @@ const DataTable = () => {
           </>
         )
       )}
+
+      <button onClick={() => setIsOpen(true)}>Open Modal</button>
+      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)}>
+        <h2>Modal Title</h2>
+        <p>Modal Content</p>
+      </Modal>
     </div>
   );
 };

@@ -1,27 +1,54 @@
-import { useState, useMemo } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 
 export const useFetch = (url) => {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  useMemo(() => {
-    if (!url) return null;
-    setLoading(true);
-    fetch(url)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        return response.json();
-      })
-      .then((data) => {
-        setData(data);
+  const abortRef = useRef(null);
+
+  const doFetch = useCallback(
+    async (signal) => {
+      if (!url) return;
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch(url, { signal });
+        if (!res.ok)
+          throw new Error(`Network response was not ok (${res.status})`);
+        const json = await res.json();
+        setData(json);
         setLoading(false);
-      })
-      .catch((error) => {
-        setError(error);
+        return json;
+      } catch (err) {
+        if (err.name === "AbortError") return; // aborted — ignore
+        setError(err);
         setLoading(false);
-      });
-  }, [url]);
-  return { data, loading, error };
+        throw err;
+      }
+    },
+    [url],
+  );
+
+  const refetch = useCallback(() => {
+    if (abortRef.current) abortRef.current.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    return doFetch(controller.signal);
+  }, [doFetch]);
+
+  useEffect(() => {
+    if (!url) return;
+    const controller = new AbortController();
+    abortRef.current = controller;
+    doFetch(controller.signal);
+    return () => {
+      controller.abort();
+      abortRef.current = null;
+    };
+  }, [url, doFetch]);
+
+  // cleanup on unmount
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  return { data, loading, error, refetch };
 };
