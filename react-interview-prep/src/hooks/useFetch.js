@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export const useFetch = (url) => {
   const [data, setData] = useState([]);
@@ -6,46 +6,64 @@ export const useFetch = (url) => {
   const [error, setError] = useState(null);
   const abortRef = useRef(null);
 
-  const doFetch = useCallback(
-    async (signal) => {
-      if (!url) return;
-      setLoading(true);
-      setError(null);
-      try {
-        const res = await fetch(url, { signal });
-        if (!res.ok)
-          throw new Error(`Network response was not ok (${res.status})`);
-        const json = await res.json();
-        setData(json);
-        setLoading(false);
-        return json;
-      } catch (err) {
-        if (err.name === "AbortError") return; // aborted — ignore
-        setError(err);
-        setLoading(false);
-        throw err;
-      }
-    },
-    [url],
-  );
-
-  const refetch = useCallback(() => {
+  const refetch = () => {
+    if (!url) return;
     if (abortRef.current) abortRef.current.abort();
     const controller = new AbortController();
     abortRef.current = controller;
-    return doFetch(controller.signal);
-  }, [doFetch]);
+
+    setLoading(true);
+    setError(null);
+
+    fetch(url, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(`Network response was not ok (${res.status})`);
+        return res.json();
+      })
+      .then((json) => {
+        setData(json);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (err.name !== "AbortError") {
+          setError(err);
+          setLoading(false);
+        }
+      });
+  };
 
   useEffect(() => {
     if (!url) return;
     const controller = new AbortController();
     abortRef.current = controller;
-    doFetch(controller.signal);
+
+    // eslint-disable-next-line
+    setLoading(true);
+    setError(null);
+
+    fetch(url, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(`Network response was not ok (${res.status})`);
+        return res.json();
+      })
+      .then((json) => {
+        setData(json);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (err.name !== "AbortError") {
+          setError(err);
+          setLoading(false);
+        }
+      });
+
     return () => {
       controller.abort();
       abortRef.current = null;
     };
-  }, [url, doFetch]);
+  }, [url]);
 
   // cleanup on unmount
   useEffect(() => () => abortRef.current?.abort(), []);

@@ -1,12 +1,9 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useFetch } from "../hooks/useFetch";
 import Modal from "./Modal";
 
 const DataTable = () => {
-  const [data, setData] = useState([]);
-  const [filteredData, setFilteredData] = useState([]);
   const [searchName, setSearchName] = useState("");
-  const [loading, setLoading] = useState(false);
   const [sortOrder, setSortOrder] = useState("asc");
   const [debouncedSearchName, setDebouncedSearchName] = useState(searchName);
 
@@ -16,54 +13,40 @@ const DataTable = () => {
   const [isOpen, setIsOpen] = useState(false);
   const {
     data: fetchedData,
-    loading: fetchedLoading,
+    loading,
     error,
-    refetch,
   } = useFetch("https://jsonplaceholder.typicode.com/users");
 
-  useEffect(() => {
-    const safeData = Array.isArray(fetchedData) ? fetchedData : [];
-    setData(safeData);
-    setFilteredData(safeData);
-  }, [fetchedData]);
-
-  useEffect(() => {
-    if (searchName) setLoading(true);
-  }, [searchName]);
+  const data = useMemo(
+    () => (Array.isArray(fetchedData) ? fetchedData : []),
+    [fetchedData],
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearchName(searchName);
+      setCurrentPage(1);
     }, 1000);
     return () => clearTimeout(timer);
   }, [searchName]);
 
-  useEffect(() => {
-    if (!debouncedSearchName) {
-      setFilteredData(data);
-      setLoading(false);
-      return;
+  const filteredData = useMemo(() => {
+    let result = data;
+    if (debouncedSearchName) {
+      result = data.filter((item) =>
+        item.name.toLowerCase().includes(debouncedSearchName.toLowerCase()),
+      );
     }
-    const filterdata = data.filter((item) =>
-      item.name.toLowerCase().includes(debouncedSearchName.toLowerCase()),
-    );
-    setFilteredData(filterdata);
-    setLoading(false);
-  }, [debouncedSearchName, data]);
-
-  // Reset page whenever filteredData or rowsPerPage changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [filteredData, rowsPerPage]);
-
-  const handleNameSort = () => {
-    const sortedData = [...filteredData].sort((a, b) =>
+    const sorted = [...result].sort((a, b) =>
       sortOrder === "asc"
         ? a.name.localeCompare(b.name)
         : b.name.localeCompare(a.name),
     );
+    return sorted;
+  }, [debouncedSearchName, data, sortOrder]);
+
+  const handleNameSort = () => {
     setSortOrder(sortOrder === "asc" ? "desc" : "asc");
-    setFilteredData(sortedData);
   };
 
   // Pagination calculations

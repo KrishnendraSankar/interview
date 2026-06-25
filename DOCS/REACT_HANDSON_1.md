@@ -5279,3 +5279,658 @@ Changing a component's `key` creates a new identity, causing React to unmount th
 This destroys existing state and creates fresh state.
 
 Understanding how keys influence reconciliation is critical for building predictable React applications and is frequently tested in Senior Frontend interviews.
+
+# React Hands-on Coding Interview Question #11
+
+# Fix the Bug: Editable Data Grid Loses User Changes
+
+## Interview Question
+
+You are building an editable user management grid.
+
+Requirements:
+
+- Display users in a table.
+- Allow inline editing.
+- Users can edit multiple rows simultaneously.
+- Unsaved changes should remain visible.
+- New data should be fetched every 30 seconds from the server.
+- Server refresh should not overwrite local unsaved changes.
+
+A developer implemented the following solution.
+
+## Implementation
+
+```jsx
+import { useEffect, useState } from "react";
+
+export default function UserGrid() {
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    fetchUsers();
+
+    const interval = setInterval(fetchUsers, 30000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const fetchUsers = async () => {
+    const response = await fetch("/api/users");
+
+    const data = await response.json();
+
+    setUsers(data);
+  };
+
+  const updateName = (id, value) => {
+    setUsers((previousUsers) =>
+      previousUsers.map((user) =>
+        user.id === id
+          ? {
+              ...user,
+              name: value,
+            }
+          : user,
+      ),
+    );
+  };
+
+  return (
+    <table>
+      <tbody>
+        {users.map((user) => (
+          <tr key={user.id}>
+            <td>
+              <input
+                value={user.name}
+                onChange={(e) => updateName(user.id, e.target.value)}
+              />
+            </td>
+
+            <td>{user.email}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+```
+
+---
+
+## Reported Production Issue
+
+QA reports:
+
+```text
+1. User edits a row.
+2. Does not save immediately.
+3. Background refresh happens.
+4. Edited values disappear.
+```
+
+Users complain:
+
+```text
+"My changes are getting lost."
+```
+
+Product team marks it as:
+
+```text
+Critical Severity
+```
+
+because users are losing work.
+
+---
+
+## Tasks
+
+1. Identify the architectural bug.
+2. Explain why user changes disappear.
+3. Fix the implementation.
+4. Design a scalable solution.
+5. Explain how React Query would solve this problem.
+
+---
+
+# Answer
+
+# Root Cause
+
+The application stores:
+
+```jsx
+users;
+```
+
+as both:
+
+```text
+Server State
+```
+
+and
+
+```text
+UI Editing State
+```
+
+inside the same object.
+
+This is the root architectural problem.
+
+---
+
+# What's Happening?
+
+Initial server response:
+
+```js
+[
+  {
+    id: 1,
+    name: "John",
+  },
+];
+```
+
+stored in:
+
+```jsx
+users;
+```
+
+---
+
+## User Starts Editing
+
+User changes:
+
+```text
+John
+↓
+Johnny
+```
+
+State becomes:
+
+```js
+[
+  {
+    id: 1,
+    name: "Johnny",
+  },
+];
+```
+
+---
+
+## Background Refresh Happens
+
+Server still returns:
+
+```js
+[
+  {
+    id: 1,
+    name: "John",
+  },
+];
+```
+
+because save has not happened yet.
+
+This line executes:
+
+```jsx
+setUsers(data);
+```
+
+Result:
+
+```js
+[
+  {
+    id: 1,
+    name: "John",
+  },
+];
+```
+
+User changes disappear.
+
+---
+
+# Why This Is an Architectural Bug
+
+The application mixes:
+
+```text
+Server State
+```
+
+with:
+
+```text
+Client Draft State
+```
+
+These are fundamentally different things.
+
+---
+
+## Server State
+
+Owned by backend.
+
+Example:
+
+```js
+{
+  id: 1,
+  name: "John"
+}
+```
+
+---
+
+## Draft State
+
+Owned by frontend.
+
+Example:
+
+```js
+{
+  id: 1,
+  name: "Johnny"
+}
+```
+
+until saved.
+
+---
+
+# Correct Architecture
+
+Maintain separate states.
+
+```jsx
+serverUsers;
+```
+
+and
+
+```jsx
+editedUsers;
+```
+
+---
+
+# Fixed Implementation
+
+```jsx
+import { useEffect, useState } from "react";
+
+export default function UserGrid() {
+  const [serverUsers, setServerUsers] = useState([]);
+
+  const [editedUsers, setEditedUsers] = useState({});
+
+  useEffect(() => {
+    fetchUsers();
+
+    const interval = setInterval(fetchUsers, 30000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const fetchUsers = async () => {
+    const response = await fetch("/api/users");
+
+    const data = await response.json();
+
+    setServerUsers(data);
+  };
+
+  const updateName = (id, value) => {
+    setEditedUsers((previousEdits) => ({
+      ...previousEdits,
+      [id]: {
+        ...previousEdits[id],
+        name: value,
+      },
+    }));
+  };
+
+  const displayedUsers = serverUsers.map((serverUser) => ({
+    ...serverUser,
+    ...editedUsers[serverUser.id],
+  }));
+
+  return (
+    <table>
+      <tbody>
+        {displayedUsers.map((user) => (
+          <tr key={user.id}>
+            <td>
+              <input
+                value={user.name}
+                onChange={(e) => updateName(user.id, e.target.value)}
+              />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+```
+
+---
+
+# Why This Works
+
+Server refresh:
+
+```text
+New Server Data
+↓
+Update serverUsers
+```
+
+Draft changes:
+
+```text
+User Typing
+↓
+Update editedUsers
+```
+
+remain independent.
+
+---
+
+## Render Process
+
+```text
+serverUsers
++
+editedUsers
+↓
+Merge
+↓
+Display
+```
+
+User edits survive background refreshes.
+
+---
+
+# Hidden Performance Problem
+
+Many candidates stop here.
+
+A Senior Engineer should notice:
+
+```jsx
+const displayedUsers =
+  serverUsers.map(...)
+```
+
+runs on every render.
+
+For:
+
+```text
+10 rows
+```
+
+not an issue.
+
+For:
+
+```text
+50,000 rows
+```
+
+this becomes expensive.
+
+---
+
+# Optimization
+
+```jsx
+const displayedUsers = useMemo(() => {
+  return serverUsers.map((serverUser) => ({
+    ...serverUser,
+    ...editedUsers[serverUser.id],
+  }));
+}, [serverUsers, editedUsers]);
+```
+
+Now recalculation only happens when necessary.
+
+---
+
+# Enterprise-Level Solution
+
+A strong candidate should discuss:
+
+```text
+Optimistic Updates
+```
+
+---
+
+## Example
+
+User edits:
+
+```text
+John
+↓
+Johnny
+```
+
+Immediately update UI.
+
+Do not wait for server response.
+
+Save in background.
+
+```text
+Fast User Experience
+```
+
+---
+
+## Rollback Strategy
+
+If save fails:
+
+```text
+Server Error
+```
+
+rollback:
+
+```text
+Johnny
+↓
+John
+```
+
+and show error.
+
+---
+
+# How React Query Solves This
+
+Most enterprise applications would use:
+
+```text
+TanStack Query
+```
+
+instead of manual polling.
+
+---
+
+## React Query Example
+
+```jsx
+const { data: users } = useQuery({
+  queryKey: ["users"],
+  queryFn: fetchUsers,
+  refetchInterval: 30000,
+});
+```
+
+Benefits:
+
+- Background refresh
+- Request deduplication
+- Cache management
+- Retry handling
+- Stale data management
+
+---
+
+## Optimistic Update Example
+
+```jsx
+queryClient.setQueryData(["users"], updater);
+```
+
+UI updates instantly.
+
+Server synchronization happens later.
+
+---
+
+# Hidden Real-World Problem
+
+Imagine:
+
+```text
+User A edits row
+```
+
+while:
+
+```text
+User B edits same row
+```
+
+on another machine.
+
+This introduces:
+
+```text
+Conflict Resolution
+```
+
+Questions a Senior Engineer should ask:
+
+- Last write wins?
+- Version numbers?
+- ETags?
+- Merge strategy?
+
+Most candidates never think this far.
+
+---
+
+# Common Interview Follow-up Questions
+
+## Why Not Store Everything in One State?
+
+Because:
+
+```text
+Server State
+```
+
+and
+
+```text
+Draft State
+```
+
+have different lifecycles.
+
+Mixing them causes:
+
+- Data loss
+- Sync bugs
+- Difficult debugging
+
+---
+
+## What If Multiple Rows Are Edited?
+
+The same architecture works.
+
+```jsx
+editedUsers = {
+  1: {...},
+  2: {...},
+  5: {...}
+}
+```
+
+Each row maintains independent draft state.
+
+---
+
+## What If Refresh Returns New Rows?
+
+No problem.
+
+The merge process automatically combines:
+
+```text
+Fresh Server Data
+```
+
+with:
+
+```text
+Existing Draft Changes
+```
+
+---
+
+# What Interviewers Are Evaluating
+
+This question evaluates:
+
+- State Modeling
+- Server State vs Client State
+- Editable Grid Design
+- Background Refresh Handling
+- Optimistic Updates
+- React Query Knowledge
+- Enterprise Architecture
+
+### Junior-Level Answer
+
+> Background refresh overwrites user edits.
+
+---
+
+### Mid-Level Answer
+
+> Separate server data and edited data.
+
+---
+
+### Senior-Level Answer
+
+> Server state and draft state are different domains and should never share the same source of truth. Large-scale applications should use optimistic updates, cache synchronization, and conflict-resolution strategies.
+
+This is a very common enterprise React problem found in CRM systems, admin portals, ERP applications, inventory systems, and financial dashboards where background refreshes and inline editing coexist.
