@@ -380,3 +380,74 @@ export default function App() {
   );
 }
 ```
+
+# SEARCH BOX USING DEBOUNCING, API CALL, FETCH
+
+Debouncing feature is created from Scratch
+
+```jsx
+import React, { useState, useEffect } from "react";
+import "./style.css";
+
+export default function App() {
+  const [searchText, setSearchText] = useState("");
+  const [results, setResults] = useState([]);
+  const [loader, setLoader] = useState(false);
+  const handleChange = (e) => {
+    setSearchText(e.target.value);
+  };
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!searchText.trim()) {
+        setResults([]);
+        setLoader(false);
+        return;
+      }
+
+      const fetchResults = async () => {
+        setLoader(true);
+        try {
+          const response = await fetch(
+            `https://dummyjson.com/products/search?q=${searchText}`,
+          );
+          const data = await response.json();
+          setResults(data.products || []);
+          console.log(data.products);
+        } catch (error) {
+          console.log(error);
+        } finally {
+          setLoader(false);
+        }
+      };
+      fetchResults();
+    }, 1500);
+    return () => {
+      clearTimeout();
+    };
+  }, [searchText]);
+  return (
+    <>
+      <h3> SEARCH </h3>
+      <div>
+        <input
+          type="text"
+          value={searchText}
+          placeholder="search here"
+          onChange={handleChange}
+        />
+        <div>
+          <h4>Results</h4>
+          {loader && <p>Loading...</p>}
+          <ul>
+            {!loader && results.length > 0
+              ? results.map((r) => {
+                  return <li key={r.id}> {r.title} </li>;
+                })
+              : !loader && "No Data"}
+          </ul>
+        </div>
+      </div>
+    </>
+  );
+}
+```
