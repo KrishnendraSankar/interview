@@ -967,6 +967,656 @@ We will cover:
 - When to use each technique
 - Production architecture and interview questions
 
+# Supplementary Topic: Python Implementation of Query Transformation in RAG
+
+> **Interview Importance:** ⭐⭐⭐⭐⭐
+
+---
+
+# Introduction
+
+In a production RAG system, query transformation is **not** implemented manually.
+
+Instead, frameworks such as:
+
+- LangChain
+- LlamaIndex
+- Haystack
+- DSPy
+- LangGraph (for workflows)
+
+provide reusable components.
+
+Internally, most query transformations use an LLM to generate an improved query before retrieval.
+
+Typical pipeline:
+
+```text
+User Question
+
+↓
+
+LLM
+
+↓
+
+Improved Query
+
+↓
+
+Embedding
+
+↓
+
+Vector Database
+
+↓
+
+Retrieved Documents
 ```
 
+---
+
+# 1. Query Rewriting
+
+## Objective
+
+Convert a vague or poorly written query into a clearer search query.
+
+---
+
+## Example Prompt
+
+User:
+
+```text
+How login works?
 ```
+
+LLM Prompt:
+
+```text
+Rewrite the following user question to improve semantic retrieval.
+
+Question:
+
+How login works?
+
+Return only the rewritten question.
+```
+
+Possible Output:
+
+```text
+How does JWT-based user authentication work?
+```
+
+---
+
+## LangChain Implementation
+
+```python
+from langchain_openai import ChatOpenAI
+from langchain_core.prompts import ChatPromptTemplate
+
+llm = ChatOpenAI(model="gpt-4.1-mini")
+
+prompt = ChatPromptTemplate.from_template("""
+Rewrite the following user query so that it is
+better suited for semantic retrieval.
+
+Return only the rewritten query.
+
+Question:
+{query}
+""")
+
+chain = prompt | llm
+
+response = chain.invoke(
+    {
+        "query": "How login works?"
+    }
+)
+
+print(response.content)
+```
+
+---
+
+# 2. Query Expansion
+
+## Objective
+
+Generate related search terms.
+
+Example:
+
+```text
+OAuth
+```
+
+↓
+
+```text
+OAuth
+
+Authorization
+
+Access Token
+
+Refresh Token
+
+OIDC
+```
+
+---
+
+## Python Example
+
+```python
+from langchain_openai import ChatOpenAI
+
+llm = ChatOpenAI(model="gpt-4.1-mini")
+
+prompt = """
+Generate search keywords and related concepts
+for the following query.
+
+Return them as a Python list.
+
+Query:
+
+OAuth Authentication
+"""
+
+response = llm.invoke(prompt)
+
+print(response.content)
+```
+
+Possible Output
+
+```python
+[
+ "OAuth",
+ "Authorization",
+ "OpenID Connect",
+ "Access Token",
+ "Refresh Token",
+ "Identity Provider"
+]
+```
+
+The generated terms can be searched individually or merged into a hybrid retrieval query.
+
+---
+
+# 3. Multi-Query Retrieval
+
+Instead of generating one search query,
+
+generate multiple search perspectives.
+
+---
+
+## LangChain Built-in Support
+
+```bash
+pip install langchain
+```
+
+Example
+
+```python
+from langchain.retrievers.multi_query import MultiQueryRetriever
+
+multi_retriever = MultiQueryRetriever.from_llm(
+    retriever=vectordb.as_retriever(),
+    llm=llm
+)
+
+docs = multi_retriever.invoke(
+    "Explain JWT authentication."
+)
+```
+
+Internally, the LLM may generate:
+
+```text
+How JWT works
+
+JWT authentication
+
+JSON Web Token
+
+Bearer authentication
+
+Token validation
+```
+
+Each query performs retrieval.
+
+The retrieved documents are merged.
+
+---
+
+# 4. HyDE (Hypothetical Document Embeddings)
+
+Pipeline
+
+```text
+Question
+
+↓
+
+LLM
+
+↓
+
+Generate Hypothetical Answer
+
+↓
+
+Embedding
+
+↓
+
+Vector Search
+```
+
+---
+
+## Python Example
+
+```python
+from langchain_openai import ChatOpenAI
+
+llm = ChatOpenAI(model="gpt-4.1-mini")
+
+question = "Explain JWT."
+
+hyde_prompt = f"""
+Write a detailed technical answer
+to the following question.
+
+Question:
+
+{question}
+"""
+
+hypothetical_doc = llm.invoke(hyde_prompt)
+
+print(hypothetical_doc.content)
+```
+
+Next
+
+```python
+embedding = embedding_model.embed_query(
+    hypothetical_doc.content
+)
+```
+
+Instead of embedding:
+
+```text
+Explain JWT
+```
+
+we embed:
+
+```text
+Generated Explanation
+```
+
+This generally produces a richer semantic representation.
+
+---
+
+# 5. Query Decomposition
+
+Question
+
+```text
+Compare JWT and OAuth.
+```
+
+↓
+
+Generated
+
+```text
+What is JWT?
+
+What is OAuth?
+
+JWT vs OAuth
+
+When should JWT be used?
+```
+
+---
+
+## Python Example
+
+```python
+prompt = """
+Break the following question into
+multiple independent questions.
+
+Question:
+
+Compare JWT and OAuth.
+
+Return only the questions.
+"""
+
+response = llm.invoke(prompt)
+
+print(response.content)
+```
+
+Each generated question is then retrieved independently.
+
+---
+
+# 6. Self-Query Retrieval
+
+One of the most impressive LangChain features.
+
+Instead of retrieving everything,
+
+the LLM extracts metadata filters.
+
+---
+
+Suppose metadata:
+
+```python
+{
+ "department":"Backend",
+ "year":2025
+}
+```
+
+User asks
+
+```text
+Authentication documents after 2024
+```
+
+LLM generates
+
+```python
+{
+ "query":"Authentication",
+
+ "filter":
+ {
+   "year":">2024"
+ }
+}
+```
+
+---
+
+## LangChain Implementation
+
+```python
+from langchain.retrievers.self_query.base import SelfQueryRetriever
+```
+
+```python
+retriever = SelfQueryRetriever.from_llm(
+    llm,
+    vectorstore,
+    document_content_description,
+    metadata_field_info
+)
+```
+
+Now
+
+```python
+docs = retriever.invoke(
+    "Authentication documents after 2024"
+)
+```
+
+The framework automatically creates metadata filters.
+
+---
+
+# 7. Step-back Prompting
+
+Question
+
+```text
+Explain JWT Signature.
+```
+
+Prompt
+
+```text
+Generate a broader question that helps answer
+the user's question.
+```
+
+Generated
+
+```text
+How does JWT authentication work?
+```
+
+Retrieve using the broader question.
+
+---
+
+# 8. Query Routing
+
+Enterprise systems often have multiple knowledge bases.
+
+Instead of searching everything,
+
+an LLM classifies the query.
+
+Example
+
+```python
+prompt = """
+Which knowledge base should answer
+this question?
+
+Options:
+
+HR
+
+Finance
+
+Engineering
+
+Question:
+
+How do I deploy Kubernetes?
+"""
+```
+
+Output
+
+```text
+Engineering
+```
+
+Now retrieve only from:
+
+```text
+Engineering Vector Database
+```
+
+---
+
+# 9. LlamaIndex Query Transformation
+
+LlamaIndex provides built-in query transformation utilities.
+
+Example
+
+```python
+from llama_index.core.indices.query.query_transform import HyDEQueryTransform
+```
+
+```python
+hyde = HyDEQueryTransform()
+
+query_bundle = hyde.run(
+    "Explain JWT."
+)
+```
+
+LlamaIndex automatically:
+
+- Generates hypothetical text
+- Creates embeddings
+- Performs retrieval
+
+---
+
+# 10. Production Pipeline
+
+```text
+User Question
+
+↓
+
+Query Rewrite
+
+↓
+
+Query Expansion
+
+↓
+
+Generate Metadata Filter
+
+↓
+
+Generate Multiple Queries
+
+↓
+
+Hybrid Retrieval
+
+↓
+
+Merge Results
+
+↓
+
+Re-rank
+
+↓
+
+LLM
+```
+
+Each stage improves retrieval quality.
+
+---
+
+# Real Enterprise Example
+
+Suppose a company has:
+
+- 20 million Confluence pages
+- GitHub repositories
+- Jira tickets
+- Slack history
+- API documentation
+
+Employee asks
+
+```text
+How is OAuth implemented?
+```
+
+Pipeline
+
+```text
+Question
+
+↓
+
+Rewrite
+
+↓
+
+Expand
+
+↓
+
+Generate
+
+OAuth
+
+OIDC
+
+Access Token
+
+Refresh Token
+
+↓
+
+Hybrid Retrieval
+
+↓
+
+Metadata Filter
+
+↓
+
+Top 50 Results
+
+↓
+
+Cross-Encoder Re-ranking
+
+↓
+
+Top 10 Results
+
+↓
+
+LLM
+
+↓
+
+Answer
+```
+
+This is much more effective than sending the original user query directly to the Vector Database.
+
+---
+
+# Which Framework Should You Use?
+
+| Requirement           | LangChain             | LlamaIndex    |
+| --------------------- | --------------------- | ------------- |
+| Query Rewriting       | Manual Prompt / Chain | Manual Prompt |
+| Multi-Query Retrieval | ✅ Built-in           | Manual        |
+| Self-Query Retrieval  | ✅ Built-in           | Limited       |
+| HyDE                  | Manual                | ✅ Built-in   |
+| Query Routing         | Manual / LangGraph    | Manual        |
+| Metadata Filtering    | ✅ Excellent          | ✅ Excellent  |
+
+---
+
+# Interview Tip
+
+One common interview question is:
+
+> **How would you implement Query Rewriting in a production RAG application?**
+
+### Sample Answer
+
+> I would place a query transformation layer before retrieval. Using an LLM through frameworks such as LangChain or LlamaIndex, I would rewrite ambiguous queries into more descriptive ones while preserving their intent. Depending on the application, I might also apply query expansion, multi-query retrieval, or HyDE. The transformed query would then be embedded and used for hybrid retrieval from the vector database. This generally improves retrieval precision and recall compared to embedding the original user query directly.
