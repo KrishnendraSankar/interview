@@ -1671,6 +1671,3 @@ After completing this chapter, you should be able to explain:
 - Use Correlation IDs to trace requests across distributed systems.
 - Configure middleware in a logical order, with logging early and error handling last.
 - Structured logging and comprehensive observability are essential for diagnosing production issues.
-  ```
-
-  ```
