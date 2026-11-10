@@ -1035,3 +1035,374 @@ Python searches methods in this exact order.
 ## Interview Tip
 
 For experienced Python backend interviews, questions around the object model, `__new__` vs `__init__`, EAFP, MRO, class methods, and first-class functions are common because they reveal how well you understand Python's design philosophy. When answering, go beyond definitions—explain where you've used these concepts in backend development, such as decorators, dependency injection, factory methods, or framework internals.
+
+# Chapter 2: Object-Oriented Programming (OOP) & Design Patterns
+
+> **Note:** For senior Python backend interviews, interviewers rarely ask basic OOP definitions like "What is a class?" or "What is inheritance?". Instead, they focus on how OOP is applied in designing scalable, maintainable backend systems. The following questions reflect that expectation.
+
+---
+
+# Question 25. How do you apply the SOLID principles in Python backend applications?
+
+## Ideal Interview Answer
+
+SOLID is a set of design principles that helps build maintainable, extensible, and loosely coupled applications.
+
+- **Single Responsibility Principle (SRP):** A class should have only one reason to change. For example, an `OrderService` should handle business logic, while email notifications should be delegated to a separate `NotificationService`.
+- **Open/Closed Principle (OCP):** Classes should be open for extension but closed for modification. This is commonly achieved using inheritance or composition.
+- **Liskov Substitution Principle (LSP):** Child classes should be replaceable for their parent classes without breaking behavior.
+- **Interface Segregation Principle (ISP):** Instead of large interfaces, prefer smaller, focused abstractions.
+- **Dependency Inversion Principle (DIP):** High-level modules should depend on abstractions rather than concrete implementations. FastAPI's dependency injection is a good example of DIP.
+
+Applying SOLID results in code that is easier to test, extend, and maintain.
+
+## Explanation
+
+Instead of:
+
+```
+UserService
+
+├── Database
+├── Email
+├── SMS
+├── Payment
+├── Logging
+└── Authentication
+```
+
+Use:
+
+```
+UserService
+     │
+     ├── UserRepository
+     ├── NotificationService
+     ├── PaymentService
+     ├── Logger
+     └── AuthService
+```
+
+Each class has a single responsibility.
+
+---
+
+# Question 26. Why is composition generally preferred over inheritance?
+
+## Ideal Interview Answer
+
+Composition allows objects to gain functionality by combining smaller components rather than inheriting from large parent classes.
+
+It results in loose coupling, greater flexibility, and easier testing. Changes to one component usually don't affect others.
+
+Inheritance should model an **"is-a"** relationship, while composition models a **"has-a"** relationship.
+
+In backend applications, services often use repositories, cache managers, and notification services through composition instead of inheriting from them.
+
+## Explanation
+
+Inheritance
+
+```
+Employee
+
+↓
+
+Manager
+
+↓
+
+SeniorManager
+
+↓
+
+RegionalManager
+```
+
+Large inheritance hierarchies become difficult to maintain.
+
+Composition
+
+```
+OrderService
+
+├── Repository
+├── Logger
+├── Cache
+└── PaymentGateway
+```
+
+Each component can be replaced independently.
+
+---
+
+# Question 27. Explain Dependency Injection (DI). Why is it heavily used in FastAPI?
+
+## Ideal Interview Answer
+
+Dependency Injection is a design pattern where an object receives its dependencies from an external source rather than creating them internally.
+
+This reduces coupling, improves testability, and makes components easier to replace or mock.
+
+FastAPI has built-in support for dependency injection through the `Depends()` function. It is commonly used for database sessions, authentication, configuration, logging, and reusable business services.
+
+Using DI also aligns with the Dependency Inversion Principle from SOLID.
+
+## Code Example
+
+Without DI
+
+```
+class UserService:
+
+    def __init__(self):
+        self.db = Database()
+```
+
+The service is tightly coupled to the database implementation.
+
+With DI
+
+```
+class UserService:
+
+    def __init__(self, db):
+        self.db = db
+```
+
+FastAPI
+
+```
+from fastapi import Depends
+
+@app.get("/users")
+def get_users(db=Depends(get_db)):
+    ...
+```
+
+Now the database implementation can easily be replaced during testing.
+
+---
+
+# Question 28. What is Inversion of Control (IoC)? How is it different from Dependency Injection?
+
+## Ideal Interview Answer
+
+Inversion of Control is a broader design principle where the control of object creation and execution is transferred from the application to a framework or container.
+
+Dependency Injection is one technique used to implement IoC.
+
+In FastAPI, the framework decides when to create dependencies, execute them, and inject them into endpoints. The application only declares what it needs.
+
+In short, IoC is the principle, while DI is one implementation of that principle.
+
+## Explanation
+
+Without IoC
+
+```
+Application
+
+↓
+
+Create Database
+
+↓
+
+Create Logger
+
+↓
+
+Create Service
+```
+
+With IoC
+
+```
+FastAPI
+
+↓
+
+Creates Dependencies
+
+↓
+
+Injects Them
+
+↓
+
+Calls Endpoint
+```
+
+---
+
+# Question 29. Which design patterns have you used in backend applications?
+
+## Ideal Interview Answer
+
+In backend development, I commonly use several design patterns:
+
+- **Factory Pattern** for creating objects based on runtime configuration.
+- **Singleton Pattern** for shared resources like configuration managers.
+- **Repository Pattern** to separate database access from business logic.
+- **Strategy Pattern** for selecting different business algorithms, such as payment methods.
+- **Adapter Pattern** when integrating third-party APIs with different interfaces.
+- **Builder Pattern** for constructing complex request or response objects.
+
+Rather than applying patterns everywhere, I use them where they simplify maintenance and improve extensibility.
+
+## Explanation
+
+Example
+
+```
+PaymentService
+
+↓
+
+Credit Card Strategy
+
+UPI Strategy
+
+PayPal Strategy
+
+Stripe Strategy
+```
+
+Each payment method implements the same interface.
+
+---
+
+# Question 30. Explain the Repository Pattern. Why is it useful?
+
+## Ideal Interview Answer
+
+The Repository Pattern abstracts database operations behind a dedicated class, separating persistence logic from business logic.
+
+Instead of writing SQL queries directly inside service classes, repositories handle CRUD operations while services focus on business rules.
+
+This improves code organization, testability, and maintainability. It also makes it easier to switch ORMs or database implementations with minimal changes.
+
+## Explanation
+
+Without Repository
+
+```
+UserService
+
+↓
+
+SQL Query
+
+↓
+
+Business Logic
+
+↓
+
+SQL Query
+
+↓
+
+Commit
+```
+
+Business logic and database access become tightly coupled.
+
+With Repository
+
+```
+UserService
+
+↓
+
+UserRepository
+
+↓
+
+Database
+```
+
+Responsibilities are clearly separated.
+
+## Code Example
+
+```
+class UserRepository:
+
+    def get_by_id(self, user_id):
+        ...
+
+
+class UserService:
+
+    def __init__(self, repository):
+        self.repository = repository
+
+    def get_user(self, user_id):
+        return self.repository.get_by_id(user_id)
+```
+
+---
+
+# Question 31. Have you implemented the Singleton Pattern? When should it be avoided?
+
+## Ideal Interview Answer
+
+The Singleton Pattern ensures that only one instance of a class exists throughout the application's lifecycle.
+
+It is useful for shared resources such as configuration managers, logging services, or connection pools.
+
+However, excessive use of Singleton introduces global state, making applications harder to test and increasing coupling between components.
+
+In modern Python applications, dependency injection is often preferred over Singletons because it provides similar benefits while remaining more flexible and testable.
+
+## Code Example
+
+```
+class Config:
+
+    _instance = None
+
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+        return cls._instance
+```
+
+---
+
+# Question 32. Explain the Strategy Pattern with a real backend example.
+
+## Ideal Interview Answer
+
+The Strategy Pattern defines a family of interchangeable algorithms and selects one at runtime.
+
+Instead of using multiple `if-else` conditions, each algorithm is encapsulated in its own class implementing a common interface.
+
+A common backend example is a payment system where different payment methods such as Credit Card, UPI, or PayPal implement the same payment interface. The application selects the appropriate strategy based on the user's choice.
+
+This makes the system easier to extend because new strategies can be added without modifying existing code.
+
+## Explanation
+
+```
+PaymentService
+
+↓
+
+Payment Strategy
+
+├── Credit Card
+├── UPI
+├── PayPal
+└── Wallet
+```
+
+Adding a new payment method requires creating a new strategy class rather than changing existing logic.
+
+---
+
+## Interview Tip
+
+At the senior level, interviewers are less interested in textbook definitions of OOP and more interested in **how you design maintainable backend systems**. Whenever discussing SOLID principles, dependency injection, repositories, or design patterns, relate them to real-world backend scenarios such as API services, database access, payment processing, authentication, or third-party integrations. Demonstrating practical application leaves a stronger impression than simply naming the patterns.

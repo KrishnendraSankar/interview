@@ -451,3 +451,96 @@ export default function App() {
   );
 }
 ```
+
+# FILTER SEARCH BOX API RESPONSE DATA
+
+```javascript
+import React, { useState, useEffect } from "react";
+import "./style.css";
+
+export default function App() {
+  const [users, setUsers] = useState([]);
+  const [searchText, setSearchText] = useState("");
+  const [debouncedSearchText, setDebouncedSearchText] = useState("");
+  const [filterData, setFilterData] = useState([]);
+
+  const fetchData = async () => {
+    const response = await fetch("https://jsonplaceholder.typicode.com/users/");
+    const data = await response.json();
+    setUsers(data);
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchText(searchText);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [searchText]);
+
+  useEffect(() => {
+    const query = debouncedSearchText.toLowerCase().trim();
+    if (!query) {
+      setFilterData(users);
+      return;
+    }
+    const filtered = users.filter((u) => u.name.toLowerCase().includes(query));
+    setFilterData(filtered);
+  }, [users, debouncedSearchText]);
+
+  return (
+    <>
+      <div>
+        <input
+          type="text"
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
+        />
+      </div>
+      <div>
+        {filterData.map((u) => (
+          <div key={u.id}>{u.name}</div>
+        ))}
+      </div>
+    </>
+  );
+}
+```
+
+# Tabs Component
+
+**_Problem:_**
+Create a tabs component where each tab displays different content when selected.
+
+```javascript
+import React, { useState, useEffect } from "react";
+import "./style.css";
+
+import { useState } from "react";
+
+function Tabs({ tabs }) {
+  const [activeTab, setActiveTab] = useState(0);
+  return (
+    <div>
+      {tabs.map((tab, index) => (
+        <button key={index} onClick={() => setActiveTab(index)}>
+          {tab.name}
+        </button>
+      ))}
+      <div>{tabs[activeTab].content}</div>
+    </div>
+  );
+}
+
+export default function App() {
+  const tabData = [
+    { name: "Tab 1", content: <div>Tab 1 Content</div> },
+    { name: "Tab 2", content: <div>Tab 2 Content</div> },
+    { name: "Tab 3", content: <div>Tab 3 Content</div> },
+  ];
+  return <Tabs tabs={tabData} />;
+}
+```
