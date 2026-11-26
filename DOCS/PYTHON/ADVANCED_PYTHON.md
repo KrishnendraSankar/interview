@@ -1406,3 +1406,291 @@ Adding a new payment method requires creating a new strategy class rather than c
 ## Interview Tip
 
 At the senior level, interviewers are less interested in textbook definitions of OOP and more interested in **how you design maintainable backend systems**. Whenever discussing SOLID principles, dependency injection, repositories, or design patterns, relate them to real-world backend scenarios such as API services, database access, payment processing, authentication, or third-party integrations. Demonstrating practical application leaves a stronger impression than simply naming the patterns.
+
+# Chapter 3: Python Memory Management & Internals
+
+For a senior Python backend interview, the important areas here are **reference counting, garbage collection, object lifecycle, memory leaks, interning, and performance implications**. These are more relevant than low-level CPython implementation trivia.
+
+---
+
+# Question 33. How does Python's reference counting work?
+
+## Ideal Interview Answer
+
+Python primarily uses reference counting to manage object lifetime. Every object keeps track of how many references point to it.
+
+When a reference is created, the count increases. When a reference is removed, the count decreases. When the count reaches zero, CPython can immediately deallocate the object.
+
+However, reference counting cannot handle reference cycles by itself. That's why Python also has a cyclic garbage collector that detects unreachable cycles and cleans them up.
+
+In backend applications, understanding this is useful when investigating unexpected memory growth or long-lived objects.
+
+## Code Example
+
+```
+a = {"name": "John"}
+b = a
+
+del a
+```
+
+The dictionary is still alive because `b` references it.
+
+```
+del b
+```
+
+Now there are no references to the dictionary, so CPython can release it.
+
+---
+
+# Question 34. What is garbage collection in Python, and why is reference counting alone not enough?
+
+## Ideal Interview Answer
+
+Reference counting immediately handles objects whose reference count reaches zero, but it cannot clean objects that reference each other.
+
+For example, two objects can reference each other while nothing outside the cycle references either object. Their reference counts remain non-zero even though they are unreachable.
+
+Python's cyclic garbage collector detects such unreachable reference cycles and eventually collects them.
+
+So, CPython uses **reference counting for immediate cleanup** and **cyclic garbage collection for unreachable cycles**.
+
+## Code Example
+
+```
+class Node:
+    pass
+
+
+a = Node()
+b = Node()
+
+a.other = b
+b.other = a
+
+del a
+del b
+```
+
+`a` and `b` reference each other, so their reference counts don't immediately reach zero.
+
+The cyclic garbage collector can identify that the objects are no longer reachable from the application and reclaim them.
+
+---
+
+# Question 35. Can Python applications have memory leaks even with garbage collection?
+
+## Ideal Interview Answer
+
+Yes. Garbage collection only removes objects that are no longer reachable. If the application still holds a reference to an object, Python considers that object reachable and won't remove it.
+
+Common causes include unbounded caches, global collections, long-lived background tasks, event handlers, closures retaining objects, and application-level references that continuously grow.
+
+For a production service, I would investigate memory growth using tools such as `tracemalloc`, heap profiling, and application metrics rather than assuming that garbage collection will solve it.
+
+## Example
+
+```
+cache = {}
+
+def add_to_cache(key, value):
+    cache[key] = value
+```
+
+If unique keys continue to be added indefinitely, the dictionary continuously grows.
+
+Garbage collection won't remove those entries because `cache` still references them.
+
+A bounded cache or expiration policy would be required.
+
+---
+
+# Question 36. What is the difference between shallow memory usage and retained memory?
+
+## Ideal Interview Answer
+
+The memory directly occupied by an object is different from the total memory retained through references from that object.
+
+For example, a dictionary itself may be relatively small, but if it references thousands of large objects, the total memory retained by that dictionary can be significant.
+
+When diagnosing memory problems, I therefore don't look only at the size of individual objects. I also investigate object ownership and reference relationships to identify which long-lived objects are retaining large amounts of memory.
+
+---
+
+# Question 37. What is object interning in Python?
+
+## Ideal Interview Answer
+
+Interning is an optimization where Python reuses certain immutable objects instead of creating separate objects with the same value.
+
+Small integers and some strings may be interned, allowing multiple references to point to the same object.
+
+However, developers should not depend on interning when comparing values. Value comparison should use `==`, while identity comparison with `is` should generally be reserved for cases such as checking `None`.
+
+## Code Example
+
+```
+a = 10
+b = 10
+
+print(a == b)
+print(a is b)
+```
+
+Both may be `True` because small integers are commonly interned by CPython.
+
+But this is **not** a reason to use:
+
+```
+a is b
+```
+
+for value comparison.
+
+Use:
+
+```
+a == b
+```
+
+---
+
+# Question 38. How would you investigate a Python application whose memory usage continuously increases?
+
+## Ideal Interview Answer
+
+I would first determine whether the growth is expected or whether objects are being retained unexpectedly.
+
+I'd monitor process memory over time and correlate the growth with application traffic and specific operations. Then I'd use tools such as `tracemalloc` to identify allocations and compare snapshots to determine which code paths are responsible.
+
+I'd also investigate common sources such as unbounded dictionaries or caches, global variables, retained request objects, background tasks, connection management, and reference cycles.
+
+Finally, I'd reproduce the issue under controlled load and verify that memory stabilizes after the suspected issue is fixed.
+
+## Code Example
+
+Python provides `tracemalloc` for allocation analysis:
+
+```
+import tracemalloc
+
+tracemalloc.start()
+
+# Application code
+
+snapshot = tracemalloc.take_snapshot()
+
+for stat in snapshot.statistics("lineno")[:10]:
+    print(stat)
+```
+
+For production systems, I would normally combine this kind of investigation with process-level metrics and profiling rather than continuously running detailed tracing at full overhead.
+
+---
+
+# Question 39. What is the difference between `del`, garbage collection, and setting a variable to `None`?
+
+## Ideal Interview Answer
+
+`del` removes a reference to an object from a namespace or container. Assigning `None` replaces the existing reference with a reference to the singleton `None`.
+
+Neither operation directly means "free this object." The object is eligible for deallocation when there are no remaining references to it, subject to Python's memory-management mechanisms.
+
+`gc.collect()` explicitly requests a garbage-collection cycle, primarily for cyclic garbage. It should not normally be used as a solution for routine memory management.
+
+For example:
+
+```
+data = create_large_object()
+
+data = None
+```
+
+This removes that particular reference. If no other references exist, the object becomes eligible for cleanup.
+
+---
+
+# Question 40. Why can creating too many Python objects affect backend performance?
+
+## Ideal Interview Answer
+
+Creating objects has both CPU and memory costs. Each object requires allocation, initialization, reference management, and eventually cleanup.
+
+In a high-throughput API, unnecessarily creating large temporary dictionaries, lists, response objects, or serialized representations for every request can increase CPU usage and memory pressure.
+
+For performance-sensitive code, I would first measure the bottleneck and then consider techniques such as generators, streaming responses, avoiding unnecessary copies, reusing appropriate resources, and reducing unnecessary serialization.
+
+The goal isn't to avoid objects completely, but to avoid unnecessary allocations in hot paths.
+
+---
+
+# Question 41. What happens to Python objects when a function returns?
+
+## Ideal Interview Answer
+
+When a function returns, its local execution frame is removed from the call stack. Local variables that aren't referenced elsewhere become eligible for cleanup.
+
+However, objects created inside the function can continue to exist if something outside the function still references them.
+
+For example, if a function returns a list, the caller now holds a reference to that list, so the list continues to exist after the function's local frame is gone.
+
+```
+def create_users():
+    users = ["A", "B"]
+    return users
+
+
+result = create_users()
+```
+
+Here, `users` was a local variable, but the list remains alive because `result` references it.
+
+---
+
+# Question 42. How can a closure unintentionally cause memory retention?
+
+## Ideal Interview Answer
+
+A closure retains references to variables from its enclosing scope. If the closure itself has a long lifetime, objects captured by that closure can also remain alive.
+
+This can become a memory problem when closures capture large objects and are stored in long-lived structures such as global registries, callbacks, or background task collections.
+
+I would inspect retained references when diagnosing this type of issue rather than assuming the garbage collector is failing.
+
+## Example
+
+```
+def create_handler():
+    large_data = load_large_data()
+
+    def handler():
+        return len(large_data)
+
+    return handler
+
+
+handler = create_handler()
+```
+
+`handler` retains access to `large_data`, so `large_data` cannot be reclaimed while `handler` remains reachable.
+
+---
+
+## Interview Focus
+
+For a senior backend interview, remember these distinctions:
+
+| Concept            | Key Point                                          |
+| ------------------ | -------------------------------------------------- |
+| Reference counting | Handles objects whose reference count reaches zero |
+| Garbage collector  | Handles unreachable reference cycles               |
+| Memory leak        | Objects remain reachable when they shouldn't       |
+| `del`              | Removes a reference                                |
+| `None`             | Replaces a reference with`None`                    |
+| `gc.collect()`     | Explicitly triggers garbage collection             |
+| `tracemalloc`      | Helps identify Python memory allocations           |
+| Interning          | Optimization involving reuse of immutable objects  |
+| Closure            | Can retain objects through captured references     |
+
+The next part will cover **advanced Python exception handling, custom exceptions, exception chaining, logging, and production error-handling patterns**, which are particularly important for FastAPI services.
